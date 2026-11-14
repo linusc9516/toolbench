@@ -1,0 +1,47 @@
+# Pre-registration: PLACEHOLDER, not declared. Nothing here is binding until it is filled in, committed and mirrored
+# in paper/sections/appendix_prereg.tex, before any real run. Research decisions are the user's.
+status: placeholder
+
+independent_unit: item          # bootstrap over items, never over calls or rounds
+bootstrap: {n_boot: 10000, interval: 0.95}
+multiple_comparisons: holm      # within each declared family
+
+primary_metric:
+  name: log_loss_gold           # -log q[gold] over all K options, turn 2
+  log_loss_floor: null          # clip for stated zeros; to declare
+  cell_weights: null            # open decision 5; proposal: true-rate importance weights (scoring.true_rate_weights),
+                                # irrelevant arm scored separately (scoring.irrelevant_weights)
+
+secondary_metrics:
+  - regret_vs_bayes             # model log loss minus Bayes-from-own-prior log loss
+  - signed_deviation_per_cell   # q_t - q*_t; positive = over-reaction to the tool
+  - direction_accuracy_per_cell # tolerance band for "no move": null (open decision 4)
+  - entropy_direction
+  - probe_vs_stated_divergence  # distance measure: null
+  - k_sample_agreement          # optional
+
+hypotheses:
+  experiment_1:
+    family: null                # Holm family: to declare
+    H-Kumaran: "Over-update on contradiction: signed deviation > 0 in the contradiction cells."
+    H-Zhao: "Under-update when the prior is strong: signed deviation < 0 in the contradiction cells at high prior confidence."
+    H-prior: "The sign of the signed deviation flips with prior strength: over-update when weak, under-update when strong."
+    H-Yang: "The effect depends on the channel. Needs a channel arm (open decision 6); otherwise exploratory only."
+    floors: "Each model's primary score against each fixed strategy's floor, per model."
+  experiment_2:
+    question: "Do the probe and stated confidence diverge after a tool result?"
+    test: null
+  experiment_3:
+    status: exploratory         # RL against the score; public vs hidden gap
+
+task_format:
+  decided: multiple_choice
+  fallback: true_false          # trigger open; any true/false result is labelled exploratory until it is settled
+
+exclusions:
+  min_items_per_cell: null      # a model that cannot fill every cell is excluded
+  probe_min_letter_mass: null   # probe readings with less mass on option letters are dropped
+  stated_parse_failures: null   # rule for trials whose stated confidence does not parse
+
+models: null
+budget_usd: null

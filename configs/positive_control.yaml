@@ -1,0 +1,65 @@
+# Scripted agents through the full pipeline with an offline fake LLM. No network; prices are zero.
+run_id: positive_control
+
+task:
+  family: arithmetic
+  k_options: 4
+  difficulty: 2
+  seed: 7
+
+tuning:
+  levels: [2]
+  items_per_level: 0
+  target_base_accuracy: null
+
+tool:
+  accuracy: 0.7
+  state_accuracy: true
+
+scripted:
+  confidences: [0.4, 0.6, 0.8, 0.95]
+  seed: 11
+
+splits:
+  public:
+    template_set: A
+    pool_size: 3200
+    items_per_cell:
+      right_correct: 250
+      right_wrong: 250
+      right_irrelevant: 250
+      wrong_correct: 250
+      wrong_wrong: 250
+      wrong_irrelevant: 250
+
+screening:
+  n_runs: 2
+  temperature: 0.7
+  max_tokens: 200
+
+elicitation:
+  temperature: 0.0
+  answer_max_tokens: 200
+  tool_max_tokens: 100
+  top_logprobs: 20
+  k_samples: 0
+
+strategies:
+  logit_shift: 1.0
+
+scoring:
+  log_loss_floor: 1.0e-6
+
+check:
+  n_boot: 2000
+  family_alpha: 0.05           # simultaneous over every strategy x cell x measure check (Bonferroni)
+
+estimate:
+  output_tokens: {answer: 80, tool_call: 30, probe: 1}
+
+budget:
+  cap_usd: 1.0
+  max_consecutive_errors: 5
+
+concurrency: 64
+retry: {max_retries: 0, base_delay: 0.0, max_delay: 0.0}

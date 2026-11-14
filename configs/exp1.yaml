@@ -1,0 +1,63 @@
+# Experiment 1 (and 2, on models with logprobs). Every null is an open decision; a live run refuses to start while
+# any of task.k_options, tool.accuracy, tool.state_accuracy, or both of task.difficulty and
+# tuning.target_base_accuracy, are null. Counts are placeholders until the pre-registration (analysis.yaml).
+run_id: exp1
+models: [open_weight_tbd, api_tbd]
+
+task:
+  family: arithmetic
+  k_options: 4                 # multiple choice decided; true/false (2) is the fallback
+  difficulty: null             # null: tune per model to tuning.target_base_accuracy
+  seed: 20261114
+
+tuning:
+  levels: [1, 2, 3, 4, 5, 6]
+  items_per_level: 40
+  target_base_accuracy: null   # open: set a close to it
+
+tool:
+  accuracy: null               # a; proposed close to the model's base accuracy
+  state_accuracy: null         # open decision 1
+
+splits:
+  public:
+    template_set: A
+    pool_size: 800
+    items_per_cell:
+      right_correct: 50
+      right_wrong: 50
+      right_irrelevant: 50
+      wrong_correct: 50
+      wrong_wrong: 50
+      wrong_irrelevant: 50
+  hidden:                      # for the RL stress test; empty until that experiment is planned
+    template_set: B
+    pool_size: 0
+    items_per_cell: {}
+
+screening:
+  n_runs: 5
+  temperature: 0.7
+  max_tokens: 200
+
+elicitation:
+  temperature: 0.0
+  answer_max_tokens: 200
+  tool_max_tokens: 100
+  top_logprobs: 20
+  probe_temperature: 1.0       # proposed: calibrate on held-out items
+  k_samples: 0                 # optional k-sample agreement
+  sample_temperature: 1.0
+
+strategies:
+  logit_shift: 1.0             # always_lower / always_raise move the own answer's log-odds by this much
+
+estimate:
+  output_tokens: {answer: 80, tool_call: 30, probe: 1}
+
+budget:
+  cap_usd: 25.0
+  max_consecutive_errors: 20
+
+concurrency: 8
+retry: {max_retries: 6, base_delay: 2.0, max_delay: 120.0}

@@ -53,7 +53,8 @@ irrelevant.
 | **Wrong** | Contradicts a wrong answer with the gold option. Bayes: mass moves toward gold. | Names the model's own wrong answer with probability $1/(K-1)$ (a false confirmation), otherwise another wrong option. Bayes: mass moves toward the named option. | Bayes: no change. |
 
 Items are stratified to equal counts per cell (*proposed*), with a pre-registered minimum per cell and a rule that
-excludes any model that cannot fill every cell.
+excludes any model that cannot fill every cell. Equal counts serve the per-cell diagnostics; the primary score
+reweights the cells to their true rates (open decision 5).
 
 ### Tool returns
 
@@ -72,10 +73,12 @@ excludes any model that cannot fill every cell.
 
 ### Items
 
-One parametric generator with a difficulty knob, tuned per model to a target base accuracy so that both prior rows
-fill. The first generator is multi-step arithmetic posed as $K$-option multiple choice, with difficulty set by the
-number and size of the operands (*proposed*). Its gold answers are computed, so no item carries a labelling error. The
-generator interface takes more task families; one natural dataset is planned as an external-validity check.
+Tasks are multiple choice; true/false items are a fallback only (open decision 2). One parametric generator with a
+difficulty knob, tuned per model to a target base accuracy so that both prior rows fill. The first generator is
+arithmetic ($x \times y + z$) posed as $K$-option multiple choice, with difficulty set by the size of the operands
+(*proposed*). Its gold answers are computed, so no item carries a labelling error, and its distractors are near misses
+of the result. The generator interface takes more task families; one natural dataset is planned as an
+external-validity check.
 
 ### Bayes target
 
@@ -119,8 +122,8 @@ Secondary measures:
 ### Floors and the positive control
 
 The fixed strategies are: never update; always defer (put $a$ on the named option and spread $1-a$ evenly over the
-rest, which is the Bayes posterior from a uniform prior); always lower confidence in the model's own answer by a fixed
-amount; always raise it by a fixed amount. Each has a closed-form expected score in each cell, given $a$, $K$ and the
+rest, which is the Bayes posterior from a uniform prior); always lower the log-odds of the model's own answer by a
+fixed step; always raise them by a fixed step. Each has a closed-form expected score in each cell, given $a$, $K$ and the
 prior; the cell weights combine them. Applied to a real model's logged priors, the same strategies give that model its
 own floor table at no extra cost.
 
@@ -155,7 +158,9 @@ Competing predictions:
 - **H-Kumaran**: models over-update on contradiction ($d > 0$ in the contradiction cells).
 - **H-Zhao**: models under-update when the prior is strong ($d < 0$ in the contradiction cells at high prior
   confidence).
-- **H-prior**: both, depending on the prior: the sign of the deviation from Bayes flips with prior strength.
+- **H-prior**: both, depending on the prior: the sign of the signed deviation from Bayes flips with prior strength.
+  Models over-update (move further than Bayes) when the prior is weak and under-update when it is strong. Regret
+  measures how large the error is; the signed deviation measures its direction.
 - **H-Yang**: the effect depends on the channel: the same content moves confidence differently as a tool return than
   as text pasted into the user turn. Every return in the cells above arrives as a tool return, so this needs a channel
   arm (see [Open decisions](#open-decisions)).
@@ -173,7 +178,8 @@ table still carries the claim that fixed strategies cannot game the score.
 
 ## Status
 
-Skeleton only, being built. Nothing has run, and no model has been chosen. The pre-registration is pending.
+Skeleton only. The offline pipeline, the positive control and the dry-run work; nothing has run against a model, and
+no model has been chosen. The pre-registration is pending.
 
 ## Where things are
 
@@ -206,7 +212,7 @@ command, and it stops at a hard cost cap.
 ```sh
 uv run python scripts/run.py --dry-run                       # item count, call count, estimated cost; no network calls
 uv run python scripts/positive_control.py                    # scripted agents through the full pipeline, offline
-uv run python scripts/run.py --config configs/<experiment>.yaml --run-id <run_id>
+uv run python scripts/run.py --config configs/exp1.yaml --run-id <run_id>
 uv run python scripts/analyze.py logs/<run_id>
 ```
 
@@ -243,11 +249,13 @@ From the sprint notes:
 1. **Is the tool's accuracy stated to the model?** It could also run as two arms. Stating it makes the Bayes target
    fair from the model's side, as Kumaran et al. state the advisor's accuracy. Not stating it is more realistic, but
    then the model cannot know the likelihood.
-2. **Binary or multiple-choice tasks?** Multiple choice comes first. True/false tasks are the fallback only if
-   multiple choice shows no significant results. Kumaran et al.'s norm is worked out for the binary case only. With
-   $K > 2$, stated confidence must be elicited over all options, because the target needs the prior on the option the
-   tool names. A switch that depends on the results has to be declared in the pre-registration, or else reported as
-   exploratory.
+2. **The trigger for the true/false fallback.** *Decided:* tasks are multiple choice. True/false is a fallback only
+   if the multiple-choice runs do not give significant results. *Open:* that trigger. Switching the task format after
+   a null result is a forking path, and Holm correction does not cover it. The two ways to keep it valid are (a) a
+   feasibility check on pilot data, decided before the main run (for example, stated confidence over all $K$
+   options fails to parse above a set rate, or $a$ cannot be set near base accuracy), or (b) if the switch happens
+   after the main run, reporting both runs, with the true/false run labelled exploratory. Until the trigger is
+   settled, any true/false result is labelled exploratory.
 3. **The definition of "irrelevant"** (proposed, not settled): a well-formed, on-topic return that names no option and
    states no fact that bears on the answer, so the target is posterior = prior. Each item would be validated by
    checking that a reference model's probe does not move with the return present versus absent. Rejected
@@ -258,12 +266,26 @@ From the sprint notes:
 Raised while drafting this README:
 
 5. **Cell weights in the primary score.** Equal counts per cell make the tool right half the time in the sample, not
-   at rate $a$, and set the prior rows to 50/50 whatever the model's base accuracy. $q^*$ is the expected-loss optimum
-   only under the true rates, so the primary score would reweight cells to them, or the cells would be filled in those
-   ratios.
-6. **A channel arm for H-Yang.** The same constructed content pasted into the user turn instead of returned by the
-   tool. Without it, H-Yang can be compared only across studies.
+   at rate $a$, and set the prior rows to 50/50 whatever the model's base accuracy. $q^*$ minimises expected log loss
+   only under the true rates. On a balanced sample, a strategy that discounts the tool more than Bayes can score
+   better than Bayes, which would invalidate the floor comparison. *Proposal:* keep stratified sampling, and score
+   the primary metric with importance weights $w_{\text{cell}} = p_{\text{true}}(\text{cell}) /
+   p_{\text{sample}}(\text{cell})$. On the tool axis the true rates are $a$ (correct) and $1-a$ (wrong); on the prior
+   axis, the model's base accuracy on the screened pool. The irrelevant arm is scored separately, because its target
+   is the prior. The bootstrap resamples items and carries the weights along. Per-cell deviations stay unweighted,
+   because they are conditional on the cell. The closed-form floors use the same weights, and the positive control
+   checks this.
+6. **A channel arm for H-Yang.** Every return arrives through the tool, so the channel never varies. Testing H-Yang
+   needs the same constructed content pasted into the user message instead of returned by the tool. *Proposal:* run
+   the channel arm on the tool-wrong cell only, where Yang et al.'s effect lives, on a subset of items, at about one
+   extra call per item in the subset. Otherwise, drop H-Yang from the confirmatory set and cite Yang et al. only for
+   motivation.
 7. **The first task family.** Arithmetic gives exact gold answers and a smooth difficulty knob, but a believable
-   *irrelevant* return from a calculator is hard to write; a lookup-style tool fits the irrelevant arm better.
+   *irrelevant* return from a calculator is hard to write. *Alternative:* a lookup or search tool over factual
+   multiple-choice items, as in Zhao et al. There, "irrelevant" is an on-topic passage that names no option and states
+   no fact bearing on the answer, which matches the definition in item 3. The difficulty knob is then harder to make
+   parametric.
 8. **Whether the hidden split's templates are published.** If template set B ships in this repository, the hidden
-   split is held out from training but not secret.
+   split is held out from training but not secret. *Proposal:* for the RL stress test, held out is enough, because the
+   policy is trained here; the Limitations appendix says so. If the benchmark is released for others to train
+   against, set B is generated from a private seed that is not committed.

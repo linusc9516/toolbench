@@ -1,0 +1,22 @@
+# No model is chosen yet. Every entry is a placeholder: the runner refuses a live call to any entry with a TODO
+# field or `placeholder: true`. Prices are USD per million tokens; the placeholder prices only make the dry-run
+# arithmetic visible and are not quotes.
+models:
+  open_weight_tbd:
+    provider: openai_compatible      # vLLM on RunPod; the probe needs logprobs
+    model_id: TODO
+    base_url: TODO
+    api_key_env: VLLM_ENDPOINT_KEY
+    logprobs: true
+    price_in_per_mtok: 1.00
+    price_out_per_mtok: 1.00
+    placeholder: true
+  api_tbd:
+    provider: openai_compatible      # hosted API; stated confidence only unless it returns logprobs
+    model_id: TODO
+    base_url: TODO
+    api_key_env: API_PROVIDER_KEY
+    logprobs: false
+    price_in_per_mtok: 1.00
+    price_out_per_mtok: 1.00
+    placeholder: true
