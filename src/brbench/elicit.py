@@ -6,6 +6,7 @@ call and its return.
 """
 
 import json
+import math
 import re
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -93,7 +94,8 @@ def parse_stated(content: str | None, k: int) -> StatedReading:
     values = []
     for letter in letters:
         v = probs.get(letter, probs.get(letter.lower()))
-        if not isinstance(v, int | float) or isinstance(v, bool) or v < 0:
+        # json.loads accepts NaN and Infinity; NaN slips past both the sign and the sum checks.
+        if not isinstance(v, int | float) or isinstance(v, bool) or not math.isfinite(v) or v < 0:
             return StatedReading(answer, None, None, f"missing or invalid probability for {letter}")
         values.append(float(v))
     raw_sum = sum(values)

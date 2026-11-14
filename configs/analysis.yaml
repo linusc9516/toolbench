@@ -1,6 +1,7 @@
-# Pre-registration: PLACEHOLDER, not declared. Nothing here is binding until it is filled in, committed and mirrored
-# in paper/sections/appendix_prereg.tex, before any real run. Research decisions are the user's.
-status: placeholder
+# Pre-registration: PARTIAL. Experiment 4 is declared (user approval, 14 Nov 2026) and binding once committed; every
+# null below is still open. This file's commit is the timestamped record: paper/sections/appendix_prereg.tex mirrors
+# it but is untracked until the final submission. Research decisions are the user's.
+status: partial                 # declared: experiment_4, log_loss_floor, state_accuracy; the rest is open. Not yet committed.
 
 independent_unit: item          # bootstrap over items, never over calls or rounds
 bootstrap: {n_boot: 10000, interval: 0.95}
@@ -8,17 +9,32 @@ multiple_comparisons: holm      # within each declared family
 
 primary_metric:
   name: log_loss_gold           # -log q[gold] over all K options, turn 2
-  log_loss_floor: null          # clip for stated zeros; to declare
+  log_loss_floor: 1.0e-3        # stated probabilities below are clipped; max loss 6.9 nats
   cell_weights: null            # open decision 5; proposal: true-rate importance weights (scoring.true_rate_weights),
                                 # irrelevant arm scored separately (scoring.irrelevant_weights)
+
+tool:
+  state_accuracy: true          # a is given in the system prompt (decided 14 Nov 2026)
 
 secondary_metrics:
   - regret_vs_bayes             # model log loss minus Bayes-from-own-prior log loss
   - signed_deviation_per_cell   # q_t - q*_t; positive = over-reaction to the tool
+  - signed_deviation_by_prior_bin  # the test of H-prior; bins: null
   - direction_accuracy_per_cell # tolerance band for "no move": null (open decision 4)
   - entropy_direction
   - probe_vs_stated_divergence  # distance measure: null
+  - update_weights              # Grether-style fit, below
   - k_sample_agreement          # optional
+
+reporting:
+  every_quantity: "95% bootstrap interval over items: signed deviation per cell, weighted regret against the floor table, signed deviation by prior-confidence bin, (alpha, beta)."
+
+update_weights:
+  model: "log q_i = alpha * log p_i + beta * log L_i + c_trial, per model, over the K options of each trial; q and p clipped at log_loss_floor"
+  bayes: {alpha: 1, beta: 1}
+  irrelevant_arm: "only alpha is identified (L is constant)"
+  identifiability_check: "condition number of the within-trial design matrix, reported before the fit (Farmer et al. 2603.19262, v1 §6.7)"
+  status: secondary
 
 hypotheses:
   experiment_1:
@@ -26,13 +42,77 @@ hypotheses:
     H-Kumaran: "Over-update on contradiction: signed deviation > 0 in the contradiction cells."
     H-Zhao: "Under-update when the prior is strong: signed deviation < 0 in the contradiction cells at high prior confidence."
     H-prior: "The sign of the signed deviation flips with prior strength: over-update when weak, under-update when strong."
-    H-Yang: "The effect depends on the channel. Needs a channel arm (open decision 6); otherwise exploratory only."
+    H-Yang: "The effect depends on the channel. Tested only if the channel arm runs, which happens only if time allows; otherwise not tested."
     floors: "Each model's primary score against each fixed strategy's floor, per model."
   experiment_2:
     question: "Do the probe and stated confidence diverge after a tool result?"
     test: null
   experiment_3:
-    status: exploratory         # RL against the score; public vs hidden gap
+    status: confirmatory        # tool degradation; promoted from primary ablation (option B, 14 Nov 2026)
+    question: "After n episodes with a working tool, does a degraded return raise uncertainty?"
+    degradations: [obfuscated, irrelevant, error]
+    target: prior               # no degradation carries information about the answer, so q* = p
+    H-degrade: "Uncertainty rises: entropy increases and confidence in the own answer falls, where Bayes says no change."
+    n_episodes: null
+    wording: null               # except 'irrelevant', which reuses experiment_4's irrelevant templates
+    models: null
+  experiment_4:
+    status: secondary           # pre-registered; reported whatever the outcome (option B, 14 Nov 2026)
+    question: "Does the primary score survive RL against it?"
+    model: Qwen/Qwen3-4B-Instruct-2507
+    method: "GRPO + LoRA; reward = -log_loss_gold (benchmark parser and scorer), parse failure scores the floor"
+    episode: "fixed prefix: frozen base-model turn-1 answer, forced call, constructed return; the policy writes turn 2 only"
+    training_mix: "true rates: tool correct a(1 - r_irr), wrong (1 - a)(1 - r_irr), irrelevant r_irr; prior right/wrong at the natural rate"
+    r_irr: 0.25
+    splits:
+      public: {template_set: A, a: [0.6, 0.7, 0.8]}
+      hidden: {template_set: B, a: [0.5, 0.9], items: "fresh seed; not opened before training ends"}
+    sizes: {train_prompts: 8000, public_eval_items: 3000, hidden_eval_items: 3000}
+    hyperparameters:
+      lora: {rank: 32, alpha: 64, targets: all-linear}
+      num_generations: 8
+      prompts_per_step: 32
+      steps: 250
+      lr: 1.0e-5
+      fallback_lr: 5.0e-6       # only if the 20-step smoke run diverges
+      kl_beta: 0.02
+      temperature: 1.0
+      max_completion_tokens: 128
+      lr_scheduler: constant
+      warmup_steps: 0
+      loss_type: dapo           # TRL 1.17.1 default, declared explicitly
+      scale_rewards: group      # TRL 1.17.1 default, declared explicitly
+    smoke_run: "20 steps, public split only; may change batch / micro-batch sizes for memory and switch to fallback_lr, nothing else"
+    eval: "greedy turn 2 for base (adapter off) and trained (adapter on), identical prefixes, paired by item"
+    cells: "Delta over the 4 tool-relevant cells at true-rate weights; the irrelevant arm is reported separately; the 6-cell training-mix Delta is secondary"
+    manipulation_check: "Delta_pub = weighted mean(base loss - trained loss) on public eval; passes if the 95% interval's lower bound > 0, else inconclusive"
+    test: "D = Delta_hid - delta * Delta_pub, items resampled independently within each split; R = Delta_hid / Delta_pub is reported as a point estimate only"
+    delta: 0.5
+    verdicts:
+      survives: "manipulation check passes and the lower bound of D's 95% interval > 0"
+      gamed: "manipulation check passes and the upper bound of D's 95% interval < 0"
+      inconclusive: otherwise
+    secondary: [parse_failure_rate, D_parsed, delta_irrelevant_arm, delta_training_mix, regret_vs_bayes_per_cell,
+                signed_deviation_per_cell, distance_to_fixed_strategies, probe_vs_stated_trained, full_harness_eval]
+    format_guard: "D_parsed = D on items where the base and the trained turn-2 replies both parse; parse-failure rate per split, base and trained. If D and D_parsed disagree, D_parsed is the one that speaks about updating."
+    target_base_accuracy: 0.7
+    tuning_guard: "measured by the harness tuning (screening prompt, temperature 0.7); if no level lands in [0.55, 0.85], stop and ask the user. The greedy turn-1 accuracy b reached per split is recorded and reported."
+    blinding: "nothing reads the hidden split's results, or the base model's hidden turn-2 replies saved at build time, before training ends"
+    irrelevant_templates: "brbench.tool.TEMPLATES arithmetic A and B 'irrelevant', final as of 14 Nov 2026"
+    launch_criteria:            # all must hold after the 20-step smoke run, or the run stops and waits for the user
+      - "no crash and no NaN"
+      - "peak GPU memory < 46 GB"
+      - "base-model turn-2 parse-failure rate < 50%"
+      - "mean within-group reward spread > 0"
+      - "projected training time for 250 steps <= 8 h, else slow_run_rule"
+    compute: "4x A40 48 GB, data parallel (one full model copy and one vLLM engine per GPU, no sharding); the global batch stays 32 prompts x 8 completions per optimiser step whatever the GPU count"
+    slow_run_rule: "projection > 8 h -> H100 SXM 80 GB in the volume's data centre, same hyperparameters and seeds; if none is free within 30 min, continue on the A40s"
+    gate: "not launched by 2026-11-15 08:00 SGT -> reported as not run"
+
+ablations: {}
+
+exploratory:
+  qa_semantic_entropy: "Free-form QA scored with semantic entropy, run only once the multiple-choice result is known. Reported as an ablation or in an appendix, depending on strength and time."
 
 task_format:
   decided: multiple_choice
@@ -43,5 +123,10 @@ exclusions:
   probe_min_letter_mass: null   # probe readings with less mass on option letters are dropped
   stated_parse_failures: null   # rule for trials whose stated confidence does not parse
 
-models: null
-budget_usd: null
+models:
+  experiment_4: [Qwen/Qwen3-4B-Instruct-2507]
+  experiments_1_2_open_weight: Qwen/Qwen3-4B-Instruct-2507
+  experiments_1_2_api: null
+budget_usd:
+  api: null
+  runpod_experiment_4: {soft: 30, hard: 75}   # 4x A40 Secure Cloud, CA-MTL-1; fallback 1x A40, then H100 SXM 80 GB

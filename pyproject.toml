@@ -12,6 +12,16 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+# Experiment 4 runs only on a Linux GPU pod; the markers keep the macOS install free of CUDA wheels.
+rl = [
+    "trl==1.17.1; sys_platform == 'linux'",
+    "peft>=0.17; sys_platform == 'linux'",
+    "vllm>=0.23,<0.34; sys_platform == 'linux'",
+    "accelerate>=1.11; sys_platform == 'linux'",
+    "datasets>=3.0; sys_platform == 'linux'",
+]
+
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
@@ -24,6 +34,7 @@ packages = ["src/brbench"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 120

@@ -17,7 +17,7 @@ tuning:
 
 tool:
   accuracy: null               # a; proposed close to the model's base accuracy
-  state_accuracy: null         # open decision 1
+  state_accuracy: true         # decided 14 Nov 2026: a is given in the system prompt
 
 splits:
   public:

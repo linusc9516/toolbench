@@ -1,7 +1,14 @@
-# No model is chosen yet. Every entry is a placeholder: the runner refuses a live call to any entry with a TODO
-# field or `placeholder: true`. Prices are USD per million tokens; the placeholder prices only make the dry-run
-# arithmetic visible and are not quotes.
+# The runner refuses a live call to any entry with a TODO field or `placeholder: true`. Prices are USD per million
+# tokens; the placeholder prices only make the dry-run arithmetic visible and are not quotes.
 models:
+  qwen3_4b_instruct_2507:
+    provider: openai_compatible      # vLLM on the RunPod pod; GPU time is billed by RunPod, not per token
+    model_id: Qwen/Qwen3-4B-Instruct-2507
+    base_url: TODO                   # the pod's vLLM endpoint, set when the pod is up
+    api_key_env: VLLM_ENDPOINT_KEY
+    logprobs: true
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
   open_weight_tbd:
     provider: openai_compatible      # vLLM on RunPod; the probe needs logprobs
     model_id: TODO

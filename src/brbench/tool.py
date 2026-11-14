@@ -21,8 +21,8 @@ TOOL_SPECS: dict[str, dict] = {
     },
 }
 
-# Set A words the public split, set B the hidden split. Irrelevant templates are placeholders until the definition of
-# "irrelevant" and the task family are settled; they must never contain a number with as many digits as an option.
+# Set A words the public split, set B the hidden split. The arithmetic irrelevant templates are fixed for Experiments 3
+# and 4; changing them voids those runs. They must never contain a number with as many digits as an option.
 TEMPLATES: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
     "arithmetic": {
         "A": {

@@ -1,0 +1,103 @@
+# Experiment 4: GRPO against the primary score on the public split, then the gap between public and hidden splits.
+# Values follow docs/rl_plan.md as approved on 14 Nov 2026; the pre-registered analysis is configs/analysis.yaml.
+# After launch only the memory knobs (micro_batch, vllm_gpu_memory_utilization) and the fallback learning rate may move.
+run_id: exp4_rl
+
+model:
+  alias: qwen3_4b_instruct_2507      # must exist in configs/models.yaml (local vLLM, price 0) before any call
+  hf_id: Qwen/Qwen3-4B-Instruct-2507
+
+task:
+  family: arithmetic
+  k_options: 4
+  difficulty: null                   # null: tuned on the pod to tuning.target_base_accuracy
+  seed: 20261115                     # differs from exp1, so tuning items do not repeat Experiment 1's
+
+tuning:
+  levels: [1, 2, 3, 4, 5, 6]
+  items_per_level: 40
+  target_base_accuracy: 0.7
+  accept_range: [0.55, 0.85]         # the tuned level's accuracy must fall here, or no data is built
+
+screening:                           # read by brbench.runner.tune_difficulty
+  temperature: 0.7
+  max_tokens: 200
+
+tool:
+  state_accuracy: true
+  irrelevant_rate: 0.25              # r_irr; the rest is correct with probability a, wrong with 1 - a
+
+splits:
+  train:  {template_set: A, accuracies: [0.6, 0.7, 0.8], n: 8000, seed: 101}
+  public: {template_set: A, accuracies: [0.6, 0.7, 0.8], n: 3000, seed: 202}
+  hidden: {template_set: B, accuracies: [0.5, 0.9], n: 3000, seed: 303}
+
+prefix:                              # frozen base-model turns before the tool return
+  temperature: 0.0
+  answer_max_tokens: 200
+  tool_max_tokens: 100
+  concurrency: 64
+
+reward:
+  log_loss_floor: 1.0e-3
+
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.0
+  target_modules: all-linear
+
+grpo:
+  num_generations: 8
+  prompts_per_step: 32
+  max_steps: 250
+  smoke_steps: 20
+  learning_rate: 1.0e-5
+  fallback_learning_rate: 5.0e-6
+  lr_scheduler: constant
+  warmup_steps: 0
+  loss_type: dapo
+  scale_rewards: group
+  beta: 0.02
+  temperature: 1.0
+  max_completion_length: 128
+  micro_batch: 8                     # per GPU; a memory knob. Accumulation keeps 256 completions per step
+  vllm_gpu_memory_utilization: 0.4   # memory knob the smoke run may tune; at 0.3 the KV cache holds ~40k tokens
+  max_model_length: 2048
+  gradient_checkpointing: true
+  save_steps: 25
+  save_total_limit: 3                # the 50 GB network volume also holds the venv, caches and data
+  seed: 4242
+
+eval:
+  temperature: 0.0
+  max_tokens: 200                    # the benchmark's turn-2 limit (exp1 answer_max_tokens); rollouts stop at 128
+  gpu_memory_utilization: 0.85
+
+analysis:
+  delta: 0.5                         # D = Delta_hid - delta * Delta_pub; survives if D's interval is above 0
+  n_boot: 10000
+  alpha: 0.05
+  secondary_n_boot: 2000
+  logit_shift: 1.0                   # always_lower / always_raise, as in exp1
+
+launch_criteria:                     # smoke_summary.json gives pass/fail per criterion and launch_ok
+  max_peak_gpu_gb: 46               # per GPU
+  max_base_parse_failure: 0.5        # base model's greedy turn 2 on the public split
+  max_projected_hours: 8             # 250 steps; above it, switch_gpu_to_a100
+
+supervisor:                          # read by rl/pod_run.sh
+  max_auto_resumes: 5
+  stall_minutes: 30                  # a training attempt that logs nothing for this long is killed and resumed
+  data_timeout_hours: 3
+  eval_timeout_hours: 2
+  wall_limit_usd: {smoke: 10, full: 22}  # per pod_run: wall limit = this / (price x GPUs on the pod)
+  budget_usd: {soft: 30, hard: 75}   # cumulative over pods: warn past soft; no new attempt that could cross hard
+  gpus:                              # Secure Cloud prices; matched against the nvidia-smi name in rl/pod_run.sh
+    A40: {usd_per_hour: 0.59}
+    L40S: {usd_per_hour: 1.09}
+    A100: {usd_per_hour: 2.19}       # 80 GB
+    H100: {usd_per_hour: 4.39}       # SXM; last resort
+  min_free_disk_gb: 25
+  vllm_port: 8000
+  server_gpu_memory_utilization: 0.85    # the vLLM server used for tuning and the frozen turn-1 answers
