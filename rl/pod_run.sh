@@ -199,6 +199,10 @@ fi
 
 uv sync --extra rl --locked
 PY=("$UV_PROJECT_ENVIRONMENT/bin/python")
+# vLLM and torch compile kernels at start-up and look for ninja and a C compiler on PATH.
+export PATH=$UV_PROJECT_ENVIRONMENT/bin:$PATH
+command -v ninja >/dev/null || die "ninja not on PATH; vLLM cannot compile its kernels"
+command -v gcc >/dev/null || command -v cc >/dev/null || die "no C compiler on PATH; torch cannot compile kernels"
 spend() {
   "${PY[@]}" -m rl.spend "$@" --ledger "$ROOT/restarts.jsonl" --mode "$MODE" --pod "$POD" --gpu "$GPU_NAME" \
     --ngpu "$NGPU" --pod-gpus "$POD_GPUS" --usd-per-hour "$USD_PER_HOUR" --run-seconds $(($(date +%s) - RUN_START))
