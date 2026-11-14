@@ -11,7 +11,16 @@ from pathlib import Path
 from typing import Any
 
 from brbench.items import CELLS, option_letters
-from rl.common import DEFAULT_CONFIG, SPLITS, episodes_path, load_rl_config, read_jsonl, render_prompt, tools_for
+from rl.common import (
+    DEFAULT_CONFIG,
+    SPLITS,
+    episodes_path,
+    load_rl_config,
+    model_source,
+    read_jsonl,
+    render_prompt,
+    tools_for,
+)
 
 
 def option(e: dict[str, Any], index: int | None) -> str:
@@ -42,7 +51,8 @@ def main() -> int:
     if args.tokenizer:
         from transformers import AutoTokenizer
 
-        tok = AutoTokenizer.from_pretrained(cfg["model"]["hf_id"])
+        src, rev = model_source(cfg)
+        tok = AutoTokenizer.from_pretrained(src, revision=rev)
     tools = tools_for(cfg["task"]["family"])
     for split in args.splits:
         episodes = read_jsonl(episodes_path(args.out, split))

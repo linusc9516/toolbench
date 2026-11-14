@@ -17,7 +17,7 @@ import numpy as np
 from brbench.items import option_letters
 from brbench.schema import append_row, read_rows
 from brbench.strategies import STRATEGIES
-from rl.common import DEFAULT_CONFIG, EVAL_SPLITS, episodes_path, eval_path, load_rl_config, read_jsonl
+from rl.common import DEFAULT_CONFIG, EVAL_SPLITS, episodes_path, eval_path, load_rl_config, model_source, read_jsonl
 from rl.reward import score_reply
 
 POLICIES = ("base", "trained")
@@ -65,7 +65,7 @@ def run_vllm(cfg: dict[str, Any], out: Path, run: Path, splits: list[str]) -> No
     if not (adapter / "adapter_config.json").exists():
         raise FileNotFoundError(f"no trained adapter at {adapter}")
     llm = LLM(
-        model=cfg["model"]["hf_id"],
+        model=model_source(cfg, require_local=True)[0],
         enable_lora=True,
         max_lora_rank=cfg["lora"]["r"],
         max_model_len=cfg["grpo"]["max_model_length"],

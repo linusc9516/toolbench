@@ -213,7 +213,20 @@ PYEOF
 "${PY[@]}" -c 'import vllm, trl, peft; print("vllm", vllm.__version__, "| trl", trl.__version__, "| peft", peft.__version__)'
 
 HF_ID=$(cfg model.hf_id)
+REVISION=$(cfg model.revision)
 PORT=$(cfg supervisor.vllm_port)
+
+# Weights come only from Hugging Face, at the pinned commit; everything after this runs offline from that snapshot.
+export VLLM_USE_MODELSCOPE=False HF_HUB_DISABLE_TELEMETRY=1
+unset HF_ENDPOINT
+MODEL_DIR=$("${PY[@]}" -c '
+import sys
+from huggingface_hub import snapshot_download
+print(snapshot_download(sys.argv[1], revision=sys.argv[2]))' "$HF_ID" "$REVISION") || die "could not download $HF_ID@$REVISION"
+[[ -f "$MODEL_DIR/config.json" && "$(basename "$MODEL_DIR")" == "$REVISION" ]] \
+  || die "model snapshot $MODEL_DIR is not revision $REVISION"
+export BRBENCH_MODEL_DIR="$MODEL_DIR" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+log "model $HF_ID@$REVISION at $MODEL_DIR (offline from here)"
 hours() { python3 -c "print(int(float('$1') * 3600))"; }
 json_field() { "${PY[@]}" -c 'import json, sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$1" "$2"; }
 
@@ -230,7 +243,7 @@ else
   log "stage 1: starting the vLLM server"
   VLLM_ENDPOINT_KEY=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
   export VLLM_ENDPOINT_KEY
-  CUDA_VISIBLE_DEVICES=0 "$UV_PROJECT_ENVIRONMENT/bin/vllm" serve "$HF_ID" --host 127.0.0.1 --port "$PORT" \
+  CUDA_VISIBLE_DEVICES=0 "$UV_PROJECT_ENVIRONMENT/bin/vllm" serve "$MODEL_DIR" --served-model-name "$HF_ID" --host 127.0.0.1 --port "$PORT" \
     --api-key "$VLLM_ENDPOINT_KEY" --gpu-memory-utilization "$(cfg supervisor.server_gpu_memory_utilization)" \
     --max-model-len 4096 --enable-auto-tool-choice --tool-call-parser hermes --seed 0 \
     >"$LOGS/vllm_server.log" 2>&1 &

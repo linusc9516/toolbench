@@ -26,6 +26,23 @@ def load_rl_config(path: Path) -> dict[str, Any]:
     return config
 
 
+def model_source(cfg: dict[str, Any], require_local: bool = False) -> tuple[str, str | None]:
+    """(path or hub ID, revision) for the pinned model.
+
+    On the pod, pod_run.sh downloads the pinned revision from Hugging Face once and exports BRBENCH_MODEL_DIR, so every
+    loader (tokenizer, trainer, TRL's colocated vLLM, eval) reads the same local files. TRL builds its vLLM engine from
+    the model's name_or_path and drops any revision, which is why training requires the local path.
+    """
+    local = os.environ.get("BRBENCH_MODEL_DIR")
+    if local:
+        if not Path(local, "config.json").exists() or Path(local).name != cfg["model"]["revision"]:
+            raise RuntimeError(f"BRBENCH_MODEL_DIR={local} is not a snapshot of revision {cfg['model']['revision']}")
+        return local, None
+    if require_local:
+        raise RuntimeError("BRBENCH_MODEL_DIR is unset: run through rl/pod_run.sh, which pins the model revision")
+    return cfg["model"]["hf_id"], cfg["model"]["revision"]
+
+
 def data_dir(out: Path) -> Path:
     return out / "data"
 

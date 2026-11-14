@@ -29,6 +29,7 @@ from rl.common import (
     episodes_path,
     item_to_dict,
     load_rl_config,
+    model_source,
     prefix_path,
     read_jsonl,
     render_prompt,
@@ -274,7 +275,8 @@ def render(cfg: dict[str, Any], out: Path) -> dict[str, float]:
     """Writes the exact prompt text into each episode and checks its length against the server's own count."""
     from transformers import AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(cfg["model"]["hf_id"])
+    src, rev = model_source(cfg)
+    tok = AutoTokenizer.from_pretrained(src, revision=rev)
     tools = tools_for(cfg["task"]["family"])
     match = {}
     for split in SPLITS:
@@ -388,6 +390,7 @@ async def amain(args: argparse.Namespace) -> int:
             "git_sha": ctx.git_sha,
             "fake": args.fake,
             "model": spec.alias,
+            "model_revision": cfg["model"]["revision"],
             "difficulty": difficulty,
             "tuning_accuracy_by_level": tuned,
             "tuning_guard": guard,

@@ -22,6 +22,7 @@ from rl.common import (
     DEFAULT_CONFIG,
     episodes_path,
     load_rl_config,
+    model_source,
     read_jsonl,
     rollout_path,
     train_dir,
@@ -252,7 +253,7 @@ def train(args: argparse.Namespace, cfg: dict[str, Any]) -> int:
         num_generations=g["num_generations"],
     )
     trainer = GRPOTrainer(
-        model=cfg["model"]["hf_id"],
+        model=model_source(cfg, require_local=True)[0],
         reward_funcs=reward,
         args=config,
         train_dataset=Dataset.from_list(rows),

@@ -6,6 +6,7 @@ run_id: exp4_rl
 model:
   alias: qwen3_4b_instruct_2507      # must exist in configs/models.yaml (local vLLM, price 0) before any call
   hf_id: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554   # Hugging Face commit, 2025-09-17; weights only from HF
 
 task:
   family: arithmetic
