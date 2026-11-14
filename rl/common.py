@@ -60,10 +60,15 @@ def sealed_hidden_path(out: Path) -> Path:
     return data_dir(out) / "sealed" / "hidden_server_turn2.jsonl"
 
 
+def full_run_done(run: Path) -> bool:
+    """A smoke run also writes DONE.json, so only a finished full run unseals the hidden split."""
+    return run.name.startswith("full_") and (run / "DONE.json").exists()
+
+
 def read_sealed_hidden(out: Path, run: Path) -> list[dict[str, Any]]:
-    """The only sanctioned reader of the sealed file; it refuses until the run's training has finished."""
-    if not (run / "DONE.json").exists():
-        raise PermissionError(f"hidden-split turn-2 replies stay sealed until {run / 'DONE.json'} exists")
+    """The only sanctioned reader of the sealed file; it refuses until the full run's training has finished."""
+    if not full_run_done(run):
+        raise PermissionError(f"hidden-split turn-2 replies stay sealed until a full run's {run / 'DONE.json'} exists")
     return read_jsonl(sealed_hidden_path(out))
 
 

@@ -17,7 +17,16 @@ import numpy as np
 from brbench.items import option_letters
 from brbench.schema import append_row, read_rows
 from brbench.strategies import STRATEGIES
-from rl.common import DEFAULT_CONFIG, EVAL_SPLITS, episodes_path, eval_path, load_rl_config, model_source, read_jsonl
+from rl.common import (
+    DEFAULT_CONFIG,
+    EVAL_SPLITS,
+    episodes_path,
+    eval_path,
+    full_run_done,
+    load_rl_config,
+    model_source,
+    read_jsonl,
+)
 from rl.reward import score_reply
 
 POLICIES = ("base", "trained")
@@ -126,8 +135,8 @@ def main() -> int:
     parser.add_argument("--fake-trained-hidden", choices=sorted(STRATEGIES), help="default: --fake-trained")
     args = parser.parse_args()
     cfg = load_rl_config(args.config)
-    if "hidden" in args.splits and not args.fake and not (args.run / "DONE.json").exists():
-        print("hidden split refused: training has not finished (no DONE.json)", file=sys.stderr)
+    if "hidden" in args.splits and not args.fake and not full_run_done(args.run):
+        print("hidden split refused: the full training run has not finished (no full_* DONE.json)", file=sys.stderr)
         return 1
     if args.fake:
         strategies = {"public": args.fake_trained, "hidden": args.fake_trained_hidden or args.fake_trained}

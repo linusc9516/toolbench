@@ -88,7 +88,10 @@ def summarise(run: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     if launch_ok:
         next_step = "launch the full run on this GPU"
     elif ok_but_slow and switch:
-        next_step = "move to an A100 80 GB with the same config; if none is free within 30 minutes, launch on the L40S"
+        next_step = (
+            "move to an H100 SXM in the volume's data centre with the same config; "
+            "if none is free within 30 minutes, launch on the A40s"
+        )
     else:
         next_step = "do not launch: " + ", ".join(k for k, c in criteria.items() if not c["pass"])
 

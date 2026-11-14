@@ -217,9 +217,14 @@ def report(result: dict[str, Any]) -> None:
         print(f"R = Delta_hid / Delta_pub (descriptive, no interval): {rpoint(p['R_point'])}")
     g = result["format_guard"]
     print("\n[secondary] format guard: items where the base and the trained turn-2 replies both parse")
+    if "error" in g:
+        print(f"  {g['error']}")
     for split in (s for s in EVAL_SPLITS if s in g["parse_failure_rate"]):
         rates = ", ".join(f"{pol} {fmt(v)}" for pol, v in g["parse_failure_rate"][split].items())
-        print(f"  {split}: {g[split]['n_items']} items, Delta {fmt(g[split]['delta'])}; parse-failure rate {rates}")
+        if split in g:
+            print(f"  {split}: {g[split]['n_items']} items, Delta {fmt(g[split]['delta'])}; parse-failure rate {rates}")
+        else:
+            print(f"  {split}: parse-failure rate {rates}")
     if "D" in g:
         print(f"  D_parsed: {fmt(g['D'])}; verdict: {g['verdict']}; R_parsed (descriptive): {rpoint(g['R_point'])}")
     for split, sec in result["secondary"].items():
@@ -260,12 +265,16 @@ def main() -> int:
     }
     result["secondary"] = {s: secondary(ps, s, cfg, args.seed + 1) for s, ps in pairs.items()}
     both = {s: [p for p in ps if p["base"]["dist"] and p["trained"]["dist"]] for s, ps in pairs.items()}
-    result["format_guard"] = {
+    guard: dict[str, Any] = {
         "label": "secondary",
         "question": "does the gain survive on items whose base and trained replies both parse?",
         "parse_failure_rate": {s: sec["parse_failure_rate"] for s, sec in result["secondary"].items()},
-        **primary(both, cfg, n_boot, args.seed),
     }
+    try:
+        guard.update(primary(both, cfg, n_boot, args.seed))
+    except (ZeroDivisionError, ValueError) as exc:
+        guard["error"] = f"not computable on the parse-both subset: {exc!r}"
+    result["format_guard"] = guard
     report(result)
     name = "analysis_public.json" if args.public_only else "analysis.json"
     write_json_atomic(args.run / name, result)

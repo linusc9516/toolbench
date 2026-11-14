@@ -6,6 +6,7 @@ this pod_run may still spend under its wall limit would cross budget_usd.hard.
 """
 
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -17,8 +18,18 @@ from rl.common import DEFAULT_CONFIG, load_rl_config
 HARD_LIMIT_EXIT = 4
 
 
-def pod_uptime_hours() -> float:
-    return float(Path("/proc/uptime").read_text().split()[0]) / 3600
+def container_start_epoch() -> float:
+    """When this container's PID 1 started. /proc/uptime is the host's inside a container, not the pod's."""
+    btime = next(
+        int(line.split()[1]) for line in Path("/proc/stat").read_text().splitlines() if line.startswith("btime")
+    )
+    # Field 22 (starttime, in clock ticks since boot); split after the last ")" because comm may contain spaces.
+    fields = Path("/proc/1/stat").read_text().rsplit(")", 1)[1].split()
+    return btime + int(fields[19]) / os.sysconf("SC_CLK_TCK")
+
+
+def pod_uptime_hours(start_epoch: float) -> float:
+    return max(time.time() - start_epoch, 0.0) / 3600
 
 
 def total_usd(rows: list[dict[str, Any]], pod: str, current_pod_usd: float) -> float:
@@ -49,9 +60,12 @@ def main() -> int:
     cfg = load_rl_config(args.config)["supervisor"]
 
     rows = read_rows(args.ledger)[0] if args.ledger.exists() else []
-    uptime = pod_uptime_hours()
+    start = container_start_epoch()
+    uptime = pod_uptime_hours(start)
     pod_usd = uptime * args.usd_per_hour * args.pod_gpus
-    total = total_usd(rows, args.pod, pod_usd)
+    # A stopped and restarted pod keeps its ID; keying by container start keeps both spells of billing.
+    pod_key = f"{args.pod}@{int(start)}"
+    total = total_usd(rows, pod_key, pod_usd)
     run_limit = float(cfg["wall_limit_usd"][args.mode])
     run_spent = args.run_seconds / 3600 * args.usd_per_hour * args.pod_gpus
     worst_case = total + max(run_limit - run_spent, 0.0)
@@ -59,7 +73,7 @@ def main() -> int:
     base = {
         "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "mode": args.mode,
-        "pod": args.pod,
+        "pod": pod_key,
         "gpu": args.gpu,
         "ngpu": args.ngpu,
         "pod_gpus": args.pod_gpus,

@@ -38,6 +38,7 @@ WALL_FLAG=
 SERVER_PID=
 WATCHDOG_PID=
 TRAIN_PID=
+TEE_PID=
 SPEND_READY=0
 
 log() { echo "[$(date -u +%FT%TZ)] $*"; }
@@ -60,11 +61,14 @@ cleanup() {
   set +e
   [[ -n $SERVER_PID ]] && kill "$SERVER_PID" 2>/dev/null && wait "$SERVER_PID" 2>/dev/null
   [[ -n $TRAIN_PID ]] && kill -TERM -- "-$TRAIN_PID" 2>/dev/null
-  [[ -n $WATCHDOG_PID ]] && pkill -P "$WATCHDOG_PID" 2>/dev/null
-  [[ -n $WATCHDOG_PID ]] && kill "$WATCHDOG_PID" 2>/dev/null
   ((SPEND_READY)) && spend record --kind exit --field exit_code "$code"
   [[ -n $LOCK && -f $LOCK && $(head -n1 "$LOCK") == "$POD" ]] && rm -f "$LOCK"
   log "pod_run $MODE exiting with code $code"
+  # The watchdog ignores TERM. After a wall-limit hit it stays alive as the fallback that stops the pod.
+  if [[ -n $WATCHDOG_PID && ! ( -n $WALL_FLAG && -f $WALL_FLAG ) ]]; then
+    pkill -KILL -P "$WATCHDOG_PID" 2>/dev/null
+    kill -KILL "$WATCHDOG_PID" 2>/dev/null
+  fi
   if [[ ${KEEP_POD:-0} == 1 && ! ( -n $WALL_FLAG && -f $WALL_FLAG ) ]]; then
     log "KEEP_POD=1: pod left running"
   else
@@ -100,6 +104,9 @@ ROOT=$BASE/$RUN_ID
 LOGS=$ROOT/logs
 mkdir -p "$LOGS"
 exec > >(tee -a "$LOGS/pod_run_${MODE}_$(date -u +%Y%m%dT%H%M%SZ).log") 2>&1
+TEE_PID=$!
+# If tee dies, a write must fail with EPIPE rather than kill this shell before cleanup can stop the pod.
+trap '' PIPE
 log "pod_run $MODE: repo $REPO, outputs $ROOT, pod ${RUNPOD_POD_ID:-<unset>}"
 [[ $REPO == /workspace/* ]] || log "WARNING: the repo is not on /workspace, so a pod stop loses it"
 WALL_FLAG=$ROOT/.wall_limit_hit
@@ -153,16 +160,19 @@ RUN_START=$(date +%s)
 MAIN_PID=$$
 (
   set +e
+  trap '' TERM
   sleep "$(python3 -c "print(int($WALL_HOURS * 3600))")"
   touch "$WALL_FLAG"
   log "wall-clock limit of $WALL_HOURS h reached: stopping"
-  pkill -TERM -P "$MAIN_PID"
-  kill -TERM "$MAIN_PID"
+  # Bash runs main's TERM trap only after its foreground child exits, so the children are signalled first. The
+  # watchdog itself and tee are spared.
+  for child in $(pgrep -P "$MAIN_PID"); do
+    [[ $child == "$BASHPID" || $child == "$TEE_PID" ]] || kill -TERM "$child" 2>/dev/null
+  done
+  [[ -n $TRAIN_PID ]] && kill -TERM -- "-$TRAIN_PID" 2>/dev/null
+  kill -TERM "$MAIN_PID" 2>/dev/null
   sleep 180
-  if kill -0 "$MAIN_PID" 2>/dev/null; then
-    pkill -KILL -P "$MAIN_PID"
-    stop_pod
-  fi
+  stop_pod
 ) &
 WATCHDOG_PID=$!
 
@@ -170,6 +180,13 @@ WATCHDOG_PID=$!
 DRIVER_CUDA=$(nvidia-smi | grep -o 'CUDA Version: [0-9.]*' | awk '{print $3}')
 log "driver supports CUDA up to $DRIVER_CUDA"
 [[ -n ${RUNPOD_POD_ID:-} ]] || log "WARNING: RUNPOD_POD_ID unset; the pod will not stop itself"
+if [[ -n ${RUNPOD_POD_ID:-} ]]; then
+  if runpodctl pod get "$RUNPOD_POD_ID" >/dev/null 2>&1 || runpodctl get pod "$RUNPOD_POD_ID" >/dev/null 2>&1; then
+    log "runpodctl can reach this pod: it can stop itself"
+  else
+    log "WARNING: runpodctl cannot read this pod; the self-stop may fail, so watch it from outside"
+  fi
+fi
 mountpoint -q /workspace || log "WARNING: /workspace is not a mount; nothing survives a pod stop"
 FREE_GB=$(df -BG --output=avail /workspace | tail -n1 | tr -dc 0-9)
 log "free on /workspace: ${FREE_GB} GB"
@@ -237,6 +254,18 @@ import json, sys
 m = json.load(open(sys.argv[1]))
 sys.exit(0 if m.get("render_token_match") and not m.get("fake") else 1)' "$ROOT/data/manifest.json" 2>/dev/null
 }
+# Share of episodes whose rendered prompt has the server's own token count, per split: below 0.9 the trained prompts
+# are not the benchmark's prompts, so stop; below 1.0, warn.
+render_check() {
+  "${PY[@]}" -c '
+import json, sys
+match = json.load(open(sys.argv[1]))["render_token_match"]
+print("render token match per split:", match)
+if any(v < 0.9 for v in match.values()):
+    sys.exit("rendered prompts differ from the server prompts on more than 10% of a split")
+if any(v < 1.0 for v in match.values()):
+    print("WARNING: some rendered prompts differ from the server prompts in token count")' "$ROOT/data/manifest.json"
+}
 if data_ready; then
   log "stage 1: episodes already built"
 else
@@ -261,15 +290,22 @@ else
     env CUDA_VISIBLE_DEVICES=0 "${PY[@]}" -m rl.build_data --out "$ROOT" --render --port "$PORT"
   code=$?
   set -e
-  kill "$SERVER_PID"
+  kill "$SERVER_PID" 2>/dev/null || true
   wait "$SERVER_PID" 2>/dev/null || true
   SERVER_PID=
+  # A lingering vLLM engine process would leave rank 0 short of memory.
+  for _ in $(seq 60); do
+    [[ -z $(nvidia-smi -i 0 --query-compute-apps=pid --format=csv,noheader) ]] && break
+    sleep 5
+  done
+  [[ -z $(nvidia-smi -i 0 --query-compute-apps=pid --format=csv,noheader) ]] || die "GPU 0 still busy after the vLLM server stopped"
   if ((code == 3)); then
     die "tuning guard: $(json_field "$ROOT/data/tuning_guard.json" reason); no data built ($ROOT/data/tuning_guard.json)"
   fi
   ((code == 0)) || die "build_data failed with exit code $code"
   data_ready || die "episodes were built without rendered prompts"
 fi
+render_check || die "prompt rendering check failed (see above)"
 log "tuning: $(json_field "$ROOT/data/tuning_guard.json" reason)"
 log "greedy turn-1 accuracy b per split: $("${PY[@]}" -c '
 import json, sys
@@ -333,7 +369,6 @@ while true; do
   code=$?
   set -e
   TRAIN_PID=
-SPEND_READY=0
   tail -n 20 "$alog"
   ((code == 0)) && break
   [[ -f $WALL_FLAG ]] && die "wall-clock limit during training"

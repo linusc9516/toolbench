@@ -92,7 +92,7 @@ supervisor:                          # read by rl/pod_run.sh
   stall_minutes: 30                  # a training attempt that logs nothing for this long is killed and resumed
   data_timeout_hours: 3
   eval_timeout_hours: 2
-  wall_limit_usd: {smoke: 10, full: 22}  # per pod_run: wall limit = this / (price x GPUs on the pod)
+  wall_limit_usd: {smoke: 10, full: 27}  # per pod_run: wall limit = this / (price x GPUs on the pod)
   budget_usd: {soft: 30, hard: 75}   # cumulative over pods: warn past soft; no new attempt that could cross hard
   gpus:                              # Secure Cloud prices; matched against the nvidia-smi name in rl/pod_run.sh
     A40: {usd_per_hour: 0.59}
