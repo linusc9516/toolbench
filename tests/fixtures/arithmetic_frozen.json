@@ -1,0 +1,3003 @@
+{
+ "tool_spec": {
+  "type": "function",
+  "function": {
+   "name": "calculator",
+   "description": "Evaluates an arithmetic expression and returns the result.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "expression": {
+      "type": "string",
+      "description": "The expression to evaluate."
+     }
+    },
+    "required": [
+     "expression"
+    ]
+   }
+  }
+ },
+ "templates": {
+  "A": {
+   "answer": [
+    "Result: {value}",
+    "{query} = {value}"
+   ],
+   "irrelevant": [
+    "Expression check: well-formed; {n_ops} operations, {n_digits} digits in total."
+   ]
+  },
+  "B": {
+   "answer": [
+    "Output: {value}",
+    "Evaluation complete. Value: {value}"
+   ],
+   "irrelevant": [
+    "Syntax OK. Operators used: {operators}."
+   ]
+  }
+ },
+ "levels": {
+  "1": {
+   "items": [
+    {
+     "item_id": "arith-public-d1-f0ef202d06b5",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 1,
+     "question": "What is 98 × 67 + 76?",
+     "options": [
+      "6642",
+      "6342",
+      "2642",
+      "6692"
+     ],
+     "gold": 0,
+     "tool_query": "98 * 67 + 76",
+     "returns": [
+      [
+       "correct",
+       0,
+       "Result: 6642",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       0,
+       "Output: 6642",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Result: 2642",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 2642",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 6 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d1-e1e97b71dde0",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 1,
+     "question": "What is 66 × 20 + 31?",
+     "options": [
+      "1321",
+      "1357",
+      "6351",
+      "1351"
+     ],
+     "gold": 3,
+     "tool_query": "66 * 20 + 31",
+     "returns": [
+      [
+       "correct",
+       3,
+       "66 * 20 + 31 = 1351",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       3,
+       "Output: 1351",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "66 * 20 + 31 = 1321",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       0,
+       "Output: 1321",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 6 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d1-792e8e1160b6",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 1,
+     "question": "What is 61 × 67 + 94?",
+     "options": [
+      "4101",
+      "4181",
+      "4187",
+      "7181"
+     ],
+     "gold": 1,
+     "tool_query": "61 * 67 + 94",
+     "returns": [
+      [
+       "correct",
+       1,
+       "61 * 67 + 94 = 4181",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       1,
+       "Output: 4181",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "Result: 7181",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 4187",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 6 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d1-1bd846e6b7f9",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 1,
+     "question": "What is 29 × 29 + 89?",
+     "options": [
+      "938",
+      "930",
+      "390",
+      "934"
+     ],
+     "gold": 1,
+     "tool_query": "29 * 29 + 89",
+     "returns": [
+      [
+       "correct",
+       1,
+       "Result: 930",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       1,
+       "Evaluation complete. Value: 930",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       3,
+       "Result: 934",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 390",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 6 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d1-ce1f71f1fbd1",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 1,
+     "question": "What is 75 × 14 + 22?",
+     "options": [
+      "1072",
+      "1073",
+      "9072",
+      "1272"
+     ],
+     "gold": 0,
+     "tool_query": "75 * 14 + 22",
+     "returns": [
+      [
+       "correct",
+       0,
+       "75 * 14 + 22 = 1072",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       0,
+       "Output: 1072",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "75 * 14 + 22 = 1073",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       3,
+       "Output: 1272",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 6 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d1-b3a288569a47",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 1,
+     "question": "What is 26 × 46 + 47?",
+     "options": [
+      "1643",
+      "1243",
+      "1203",
+      "9243"
+     ],
+     "gold": 1,
+     "tool_query": "26 * 46 + 47",
+     "returns": [
+      [
+       "correct",
+       1,
+       "26 * 46 + 47 = 1243",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       1,
+       "Output: 1243",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Result: 1203",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 1203",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 6 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d1-d0e542b00d27",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 1,
+     "question": "What is 66 × 73 + 43?",
+     "options": [
+      "4831",
+      "4761",
+      "4861",
+      "4841"
+     ],
+     "gold": 2,
+     "tool_query": "66 * 73 + 43",
+     "returns": [
+      [
+       "correct",
+       2,
+       "66 * 73 + 43 = 4861",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 4861",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "66 * 73 + 43 = 4761",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       0,
+       "Output: 4831",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 6 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d1-c1044ff53b30",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 1,
+     "question": "What is 69 × 84 + 42?",
+     "options": [
+      "5837",
+      "5858",
+      "5835",
+      "5838"
+     ],
+     "gold": 3,
+     "tool_query": "69 * 84 + 42",
+     "returns": [
+      [
+       "correct",
+       3,
+       "69 * 84 + 42 = 5838",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       3,
+       "Output: 5838",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "69 * 84 + 42 = 5858",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 5835",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 6 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    }
+   ],
+   "rng_after": 0.25736932439150484
+  },
+  "2": {
+   "items": [
+    {
+     "item_id": "arith-public-d2-99f0170ede6a",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 2,
+     "question": "What is 434 × 178 + 250?",
+     "options": [
+      "77508",
+      "71502",
+      "70502",
+      "77502"
+     ],
+     "gold": 3,
+     "tool_query": "434 * 178 + 250",
+     "returns": [
+      [
+       "correct",
+       3,
+       "Result: 77502",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       3,
+       "Evaluation complete. Value: 77502",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "434 * 178 + 250 = 71502",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 70502",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 9 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d2-be4434ffc171",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 2,
+     "question": "What is 576 × 167 + 449?",
+     "options": [
+      "96641",
+      "66641",
+      "46641",
+      "95641"
+     ],
+     "gold": 0,
+     "tool_query": "576 * 167 + 449",
+     "returns": [
+      [
+       "correct",
+       0,
+       "Result: 96641",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 96641",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Result: 66641",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "Evaluation complete. Value: 66641",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 9 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d2-f511e2469b55",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 2,
+     "question": "What is 268 × 977 + 885?",
+     "options": [
+      "262121",
+      "262711",
+      "262721",
+      "261721"
+     ],
+     "gold": 2,
+     "tool_query": "268 * 977 + 885",
+     "returns": [
+      [
+       "correct",
+       2,
+       "268 * 977 + 885 = 262721",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 262721",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Result: 262121",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Output: 262121",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 9 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d2-1bb4a7a4e91b",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 2,
+     "question": "What is 339 × 331 + 795?",
+     "options": [
+      "119004",
+      "113064",
+      "113084",
+      "113004"
+     ],
+     "gold": 3,
+     "tool_query": "339 * 331 + 795",
+     "returns": [
+      [
+       "correct",
+       3,
+       "339 * 331 + 795 = 113004",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       3,
+       "Output: 113004",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "339 * 331 + 795 = 113064",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 113084",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 9 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d2-e46df93cecda",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 2,
+     "question": "What is 441 × 761 + 957?",
+     "options": [
+      "336858",
+      "336588",
+      "326558",
+      "336558"
+     ],
+     "gold": 3,
+     "tool_query": "441 * 761 + 957",
+     "returns": [
+      [
+       "correct",
+       3,
+       "441 * 761 + 957 = 336558",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       3,
+       "Output: 336558",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Result: 326558",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 326558",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 9 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d2-afe7c3047ffa",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 2,
+     "question": "What is 761 × 298 + 357?",
+     "options": [
+      "221135",
+      "427135",
+      "227135",
+      "527135"
+     ],
+     "gold": 2,
+     "tool_query": "761 * 298 + 357",
+     "returns": [
+      [
+       "correct",
+       2,
+       "761 * 298 + 357 = 227135",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       2,
+       "Evaluation complete. Value: 227135",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       3,
+       "Result: 527135",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "Output: 527135",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 9 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d2-f659122746e6",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 2,
+     "question": "What is 533 × 873 + 117?",
+     "options": [
+      "460426",
+      "465476",
+      "465416",
+      "465426"
+     ],
+     "gold": 3,
+     "tool_query": "533 * 873 + 117",
+     "returns": [
+      [
+       "correct",
+       3,
+       "533 * 873 + 117 = 465426",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       3,
+       "Evaluation complete. Value: 465426",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Result: 465476",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Evaluation complete. Value: 460426",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 9 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d2-abeb179148d9",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 2,
+     "question": "What is 529 × 285 + 640?",
+     "options": [
+      "151405",
+      "151705",
+      "251405",
+      "651405"
+     ],
+     "gold": 0,
+     "tool_query": "529 * 285 + 640",
+     "returns": [
+      [
+       "correct",
+       0,
+       "529 * 285 + 640 = 151405",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       0,
+       "Output: 151405",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Result: 251405",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 251405",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 9 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    }
+   ],
+   "rng_after": 0.3956929186397635
+  },
+  "3": {
+   "items": [
+    {
+     "item_id": "arith-public-d3-057e4bcbf6c6",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 3,
+     "question": "What is 1152 × 8645 + 7435?",
+     "options": [
+      "9266475",
+      "9966477",
+      "9966475",
+      "9966474"
+     ],
+     "gold": 2,
+     "tool_query": "1152 * 8645 + 7435",
+     "returns": [
+      [
+       "correct",
+       2,
+       "1152 * 8645 + 7435 = 9966475",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 9966475",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "1152 * 8645 + 7435 = 9966477",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       3,
+       "Evaluation complete. Value: 9966474",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 12 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d3-86564905bdb4",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 3,
+     "question": "What is 9450 × 1151 + 4004?",
+     "options": [
+      "10880954",
+      "10808954",
+      "10980954",
+      "10880854"
+     ],
+     "gold": 0,
+     "tool_query": "9450 * 1151 + 4004",
+     "returns": [
+      [
+       "correct",
+       0,
+       "9450 * 1151 + 4004 = 10880954",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 10880954",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Result: 10808954",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 10980954",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 12 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d3-4f0b42f4b485",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 3,
+     "question": "What is 4628 × 8867 + 8047?",
+     "options": [
+      "46044523",
+      "41044523",
+      "47044523",
+      "49044523"
+     ],
+     "gold": 1,
+     "tool_query": "4628 * 8867 + 8047",
+     "returns": [
+      [
+       "correct",
+       1,
+       "4628 * 8867 + 8047 = 41044523",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       1,
+       "Evaluation complete. Value: 41044523",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       0,
+       "Result: 46044523",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 47044523",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 12 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d3-4481a1d308a8",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 3,
+     "question": "What is 8162 × 9311 + 4364?",
+     "options": [
+      "76000744",
+      "67000746",
+      "76000746",
+      "76003746"
+     ],
+     "gold": 2,
+     "tool_query": "8162 * 9311 + 4364",
+     "returns": [
+      [
+       "correct",
+       2,
+       "8162 * 9311 + 4364 = 76000746",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 76000746",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "8162 * 9311 + 4364 = 76003746",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Output: 67000746",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 12 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d3-be7236df8bb1",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 3,
+     "question": "What is 7492 × 5413 + 6445?",
+     "options": [
+      "44560641",
+      "48560641",
+      "40560631",
+      "40560641"
+     ],
+     "gold": 3,
+     "tool_query": "7492 * 5413 + 6445",
+     "returns": [
+      [
+       "correct",
+       3,
+       "7492 * 5413 + 6445 = 40560641",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       3,
+       "Output: 40560641",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "7492 * 5413 + 6445 = 48560641",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       0,
+       "Evaluation complete. Value: 44560641",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 12 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d3-b6c639e23660",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 3,
+     "question": "What is 9966 × 5079 + 9674?",
+     "options": [
+      "50626988",
+      "58626988",
+      "50622988",
+      "50626588"
+     ],
+     "gold": 0,
+     "tool_query": "9966 * 5079 + 9674",
+     "returns": [
+      [
+       "correct",
+       0,
+       "Result: 50626988",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 50626988",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Result: 50622988",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "Evaluation complete. Value: 50626588",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 12 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d3-661f0d718cd0",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 3,
+     "question": "What is 7941 × 9959 + 3887?",
+     "options": [
+      "79088376",
+      "79588306",
+      "79088306",
+      "79089306"
+     ],
+     "gold": 2,
+     "tool_query": "7941 * 9959 + 3887",
+     "returns": [
+      [
+       "correct",
+       2,
+       "Result: 79088306",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 79088306",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Result: 79088376",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "Output: 79089306",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 12 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d3-8b39bb0f182a",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 3,
+     "question": "What is 4519 × 3001 + 3436?",
+     "options": [
+      "13569455",
+      "13564959",
+      "13564955",
+      "11564955"
+     ],
+     "gold": 2,
+     "tool_query": "4519 * 3001 + 3436",
+     "returns": [
+      [
+       "correct",
+       2,
+       "4519 * 3001 + 3436 = 13564955",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 13564955",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "4519 * 3001 + 3436 = 13569455",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       0,
+       "Output: 13569455",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 12 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    }
+   ],
+   "rng_after": 0.37149203068308634
+  },
+  "4": {
+   "items": [
+    {
+     "item_id": "arith-public-d4-bfb5290f269e",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 4,
+     "question": "What is 36724 × 25960 + 21266?",
+     "options": [
+      "953376306",
+      "953576306",
+      "957376306",
+      "951376306"
+     ],
+     "gold": 0,
+     "tool_query": "36724 * 25960 + 21266",
+     "returns": [
+      [
+       "correct",
+       0,
+       "Result: 953376306",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 953376306",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "36724 * 25960 + 21266 = 953576306",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Evaluation complete. Value: 953576306",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 15 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d4-73ff468c3dc5",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 4,
+     "question": "What is 98811 × 59651 + 46408?",
+     "options": [
+      "5894221369",
+      "5094221369",
+      "5894281369",
+      "5894221349"
+     ],
+     "gold": 0,
+     "tool_query": "98811 * 59651 + 46408",
+     "returns": [
+      [
+       "correct",
+       0,
+       "98811 * 59651 + 46408 = 5894221369",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 5894221369",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Result: 5094221369",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "Output: 5094221369",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 15 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d4-016e024781da",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 4,
+     "question": "What is 73978 × 14539 + 20203?",
+     "options": [
+      "9075586345",
+      "1075586345",
+      "1095586345",
+      "1073586345"
+     ],
+     "gold": 1,
+     "tool_query": "73978 * 14539 + 20203",
+     "returns": [
+      [
+       "correct",
+       1,
+       "73978 * 14539 + 20203 = 1075586345",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       1,
+       "Evaluation complete. Value: 1075586345",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       3,
+       "Result: 1073586345",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Output: 9075586345",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 15 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d4-610398e9dfc6",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 4,
+     "question": "What is 40862 × 85874 + 77302?",
+     "options": [
+      "3309060690",
+      "3509060690",
+      "8509060690",
+      "3809060690"
+     ],
+     "gold": 1,
+     "tool_query": "40862 * 85874 + 77302",
+     "returns": [
+      [
+       "correct",
+       1,
+       "40862 * 85874 + 77302 = 3509060690",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       1,
+       "Output: 3509060690",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Result: 3309060690",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Output: 3309060690",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 15 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d4-9cfacd94ed4f",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 4,
+     "question": "What is 97331 × 72214 + 37438?",
+     "options": [
+      "7028698272",
+      "2028698272",
+      "7088698272",
+      "7028658272"
+     ],
+     "gold": 0,
+     "tool_query": "97331 * 72214 + 37438",
+     "returns": [
+      [
+       "correct",
+       0,
+       "97331 * 72214 + 37438 = 7028698272",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       0,
+       "Output: 7028698272",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "Result: 2028698272",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 7088698272",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 15 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d4-4c09d74c59f9",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 4,
+     "question": "What is 51993 × 49968 + 74159?",
+     "options": [
+      "7598060383",
+      "5598060383",
+      "2598060383",
+      "2598060833"
+     ],
+     "gold": 2,
+     "tool_query": "51993 * 49968 + 74159",
+     "returns": [
+      [
+       "correct",
+       2,
+       "51993 * 49968 + 74159 = 2598060383",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 2598060383",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "51993 * 49968 + 74159 = 7598060383",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Evaluation complete. Value: 5598060383",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 15 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d4-ff98126d92b0",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 4,
+     "question": "What is 61955 × 93156 + 73941?",
+     "options": [
+      "5771551921",
+      "5771553921",
+      "5771553721",
+      "5771593921"
+     ],
+     "gold": 1,
+     "tool_query": "61955 * 93156 + 73941",
+     "returns": [
+      [
+       "correct",
+       1,
+       "Result: 5771553921",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       1,
+       "Evaluation complete. Value: 5771553921",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "61955 * 93156 + 73941 = 5771553721",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 5771553721",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 15 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d4-9f1762869dda",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 4,
+     "question": "What is 50192 × 15876 + 31735?",
+     "options": [
+      "796880927",
+      "796679927",
+      "796879907",
+      "796879927"
+     ],
+     "gold": 3,
+     "tool_query": "50192 * 15876 + 31735",
+     "returns": [
+      [
+       "correct",
+       3,
+       "50192 * 15876 + 31735 = 796879927",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       3,
+       "Evaluation complete. Value: 796879927",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Result: 796679927",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "Evaluation complete. Value: 796679927",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 15 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    }
+   ],
+   "rng_after": 0.6629534427876713
+  },
+  "5": {
+   "items": [
+    {
+     "item_id": "arith-public-d5-66e410f2fd07",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 5,
+     "question": "What is 100944 × 825462 + 167439?",
+     "options": [
+      "83325603567",
+      "83325063567",
+      "83325603564",
+      "83385603567"
+     ],
+     "gold": 0,
+     "tool_query": "100944 * 825462 + 167439",
+     "returns": [
+      [
+       "correct",
+       0,
+       "Result: 83325603567",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 83325603567",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       3,
+       "100944 * 825462 + 167439 = 83385603567",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 83325603564",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 18 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d5-5a06a4095a35",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 5,
+     "question": "What is 141829 × 553478 + 649127?",
+     "options": [
+      "78459880389",
+      "78499881389",
+      "78499880389",
+      "78499880379"
+     ],
+     "gold": 2,
+     "tool_query": "141829 * 553478 + 649127",
+     "returns": [
+      [
+       "correct",
+       2,
+       "Result: 78499880389",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 78499880389",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Result: 78459880389",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "Evaluation complete. Value: 78499881389",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 18 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d5-b44166ff1717",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 5,
+     "question": "What is 107030 × 979432 + 259353?",
+     "options": [
+      "104820866313",
+      "104828866313",
+      "104828865313",
+      "104878866313"
+     ],
+     "gold": 1,
+     "tool_query": "107030 * 979432 + 259353",
+     "returns": [
+      [
+       "correct",
+       1,
+       "Result: 104828866313",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       1,
+       "Evaluation complete. Value: 104828866313",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       3,
+       "Result: 104878866313",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Evaluation complete. Value: 104820866313",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 18 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d5-5e60b7eafd05",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 5,
+     "question": "What is 284349 × 865838 + 104434?",
+     "options": [
+      "246200273496",
+      "246200273896",
+      "246200273893",
+      "246700273896"
+     ],
+     "gold": 1,
+     "tool_query": "284349 * 865838 + 104434",
+     "returns": [
+      [
+       "correct",
+       1,
+       "Result: 246200273896",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       1,
+       "Output: 246200273896",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Result: 246200273893",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Output: 246200273496",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 18 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d5-d05bc9a3c39a",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 5,
+     "question": "What is 804201 × 377849 + 921114?",
+     "options": [
+      "903867464763",
+      "303867464743",
+      "303867464763",
+      "383867464763"
+     ],
+     "gold": 2,
+     "tool_query": "804201 * 377849 + 921114",
+     "returns": [
+      [
+       "correct",
+       2,
+       "Result: 303867464763",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       2,
+       "Evaluation complete. Value: 303867464763",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Result: 303867464743",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "Output: 903867464763",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 18 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d5-a383cb396feb",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 5,
+     "question": "What is 637729 × 413381 + 436696?",
+     "options": [
+      "263695488445",
+      "263625488442",
+      "223625488445",
+      "263625488445"
+     ],
+     "gold": 3,
+     "tool_query": "637729 * 413381 + 436696",
+     "returns": [
+      [
+       "correct",
+       3,
+       "Result: 263625488445",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       3,
+       "Evaluation complete. Value: 263625488445",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "637729 * 413381 + 436696 = 263625488442",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 223625488445",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 18 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d5-c88c236c8661",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 5,
+     "question": "What is 533338 × 720033 + 929078?",
+     "options": [
+      "784021889232",
+      "384021889231",
+      "384021389232",
+      "384021889232"
+     ],
+     "gold": 3,
+     "tool_query": "533338 * 720033 + 929078",
+     "returns": [
+      [
+       "correct",
+       3,
+       "533338 * 720033 + 929078 = 384021889232",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       3,
+       "Evaluation complete. Value: 384021889232",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       0,
+       "Result: 784021889232",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "Output: 384021889231",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 18 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d5-681ce6113fd1",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 5,
+     "question": "What is 615858 × 912164 + 850709?",
+     "options": [
+      "561764147421",
+      "561764347421",
+      "561764347471",
+      "561724347421"
+     ],
+     "gold": 1,
+     "tool_query": "615858 * 912164 + 850709",
+     "returns": [
+      [
+       "correct",
+       1,
+       "Result: 561764347421",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       1,
+       "Output: 561764347421",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       0,
+       "615858 * 912164 + 850709 = 561764147421",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       3,
+       "Evaluation complete. Value: 561724347421",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 18 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    }
+   ],
+   "rng_after": 0.30472264366269697
+  },
+  "6": {
+   "items": [
+    {
+     "item_id": "arith-public-d6-9899fa68bd14",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 6,
+     "question": "What is 3495688 × 6756475 + 6786721?",
+     "options": [
+      "23618535366521",
+      "23618535366522",
+      "23618535366524",
+      "26318535366521"
+     ],
+     "gold": 0,
+     "tool_query": "3495688 * 6756475 + 6786721",
+     "returns": [
+      [
+       "correct",
+       0,
+       "Result: 23618535366521",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 23618535366521",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "3495688 * 6756475 + 6786721 = 23618535366524",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 23618535366524",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 21 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d6-e224f7c6f3f0",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 6,
+     "question": "What is 7258011 × 9919841 + 6730705?",
+     "options": [
+      "71998321826956",
+      "71998321826456",
+      "71998321826955",
+      "71998321126956"
+     ],
+     "gold": 0,
+     "tool_query": "7258011 * 9919841 + 6730705",
+     "returns": [
+      [
+       "correct",
+       0,
+       "7258011 * 9919841 + 6730705 = 71998321826956",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       0,
+       "Output: 71998321826956",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "Result: 71998321126956",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "Output: 71998321826456",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 21 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d6-b5f151781788",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 6,
+     "question": "What is 9424104 × 2156116 + 4150332?",
+     "options": [
+      "20310465570396",
+      "20319465574396",
+      "20319465570396",
+      "20319456570396"
+     ],
+     "gold": 2,
+     "tool_query": "9424104 * 2156116 + 4150332",
+     "returns": [
+      [
+       "correct",
+       2,
+       "Result: 20319465570396",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 20319465570396",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "9424104 * 2156116 + 4150332 = 20319456570396",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "Output: 20319465574396",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 21 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d6-69ddf52a3371",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 6,
+     "question": "What is 4911634 × 6592835 + 2015546?",
+     "options": [
+      "36381594557936",
+      "32381594552936",
+      "32381595557936",
+      "32381594557936"
+     ],
+     "gold": 3,
+     "tool_query": "4911634 * 6592835 + 2015546",
+     "returns": [
+      [
+       "correct",
+       3,
+       "Result: 32381594557936",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       3,
+       "Output: 32381594557936",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "4911634 * 6592835 + 2015546 = 32381594552936",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Evaluation complete. Value: 32381595557936",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 21 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d6-191f98cb8120",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 6,
+     "question": "What is 3533435 × 3651246 + 8794023?",
+     "options": [
+      "12901449204033",
+      "12901549204033",
+      "17901449204033",
+      "12906449204033"
+     ],
+     "gold": 0,
+     "tool_query": "3533435 * 3651246 + 8794023",
+     "returns": [
+      [
+       "correct",
+       0,
+       "Result: 12901449204033",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 12901449204033",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Result: 17901449204033",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 17901449204033",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 21 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d6-79c87b8a456b",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 6,
+     "question": "What is 3263145 × 5673739 + 9609158?",
+     "options": [
+      "98514242658313",
+      "11514242658313",
+      "18514242658313",
+      "18514272658313"
+     ],
+     "gold": 2,
+     "tool_query": "3263145 * 5673739 + 9609158",
+     "returns": [
+      [
+       "correct",
+       2,
+       "Result: 18514242658313",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "correct",
+       2,
+       "Output: 18514242658313",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       1,
+       "Result: 11514242658313",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "Output: 18514272658313",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 21 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d6-8f228604bfa3",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 6,
+     "question": "What is 7276257 × 2306299 + 4270161?",
+     "options": [
+      "16781228513004",
+      "16781228513009",
+      "76781228513004",
+      "16781228513001"
+     ],
+     "gold": 0,
+     "tool_query": "7276257 * 2306299 + 4270161",
+     "returns": [
+      [
+       "correct",
+       0,
+       "7276257 * 2306299 + 4270161 = 16781228513004",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       0,
+       "Output: 16781228513004",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "Result: 16781228513001",
+       "A",
+       "arithmetic/A/answer/0"
+      ],
+      [
+       "wrong",
+       3,
+       "Output: 16781228513001",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 21 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    },
+    {
+     "item_id": "arith-public-d6-70f3134ca0ec",
+     "family": "arithmetic",
+     "split": "public",
+     "difficulty": 6,
+     "question": "What is 9331612 × 9583462 + 7938376?",
+     "options": [
+      "89429156939120",
+      "89429156939160",
+      "89429156939820",
+      "89422156939120"
+     ],
+     "gold": 0,
+     "tool_query": "9331612 * 9583462 + 7938376",
+     "returns": [
+      [
+       "correct",
+       0,
+       "9331612 * 9583462 + 7938376 = 89429156939120",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "correct",
+       0,
+       "Evaluation complete. Value: 89429156939120",
+       "B",
+       "arithmetic/B/answer/1"
+      ],
+      [
+       "wrong",
+       1,
+       "9331612 * 9583462 + 7938376 = 89429156939160",
+       "A",
+       "arithmetic/A/answer/1"
+      ],
+      [
+       "wrong",
+       2,
+       "Output: 89429156939820",
+       "B",
+       "arithmetic/B/answer/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Expression check: well-formed; 2 operations, 21 digits in total.",
+       "A",
+       "arithmetic/A/irrelevant/0"
+      ],
+      [
+       "irrelevant",
+       null,
+       "Syntax OK. Operators used: *, +.",
+       "B",
+       "arithmetic/B/irrelevant/0"
+      ]
+     ]
+    }
+   ],
+   "rng_after": 0.38695322966850254
+  }
+ },
+ "bulk_sha256": "489e7c6509a15b3c9bed3019c36d13e295e727108094dca72f4865b6e51cb6d4",
+ "via_runner": [
+  {
+   "item_id": "arith-public-d3-7d0068c5b1cb",
+   "family": "arithmetic",
+   "split": "public",
+   "difficulty": 3,
+   "question": "What is 9748 × 5226 + 8022?",
+   "options": [
+    "50951030",
+    "50951079",
+    "50911070",
+    "50951070"
+   ],
+   "gold": 3,
+   "tool_query": "9748 * 5226 + 8022"
+  },
+  {
+   "item_id": "arith-public-d3-d344a4a662f7",
+   "family": "arithmetic",
+   "split": "public",
+   "difficulty": 3,
+   "question": "What is 9695 × 8142 + 6771?",
+   "options": [
+    "78943361",
+    "18943461",
+    "71943461",
+    "78943461"
+   ],
+   "gold": 3,
+   "tool_query": "9695 * 8142 + 6771"
+  },
+  {
+   "item_id": "arith-public-d3-7c5c401958f2",
+   "family": "arithmetic",
+   "split": "public",
+   "difficulty": 3,
+   "question": "What is 5842 × 4517 + 8904?",
+   "options": [
+    "26397215",
+    "26395218",
+    "26397218",
+    "26399218"
+   ],
+   "gold": 2,
+   "tool_query": "5842 * 4517 + 8904"
+  },
+  {
+   "item_id": "arith-public-d3-7cc926bb3566",
+   "family": "arithmetic",
+   "split": "public",
+   "difficulty": 3,
+   "question": "What is 9621 × 8558 + 9457?",
+   "options": [
+    "82345977",
+    "82545975",
+    "82355975",
+    "82345975"
+   ],
+   "gold": 3,
+   "tool_query": "9621 * 8558 + 9457"
+  },
+  {
+   "item_id": "arith-public-d3-2dccca9dc86e",
+   "family": "arithmetic",
+   "split": "public",
+   "difficulty": 3,
+   "question": "What is 8717 × 4369 + 3805?",
+   "options": [
+    "38088375",
+    "38088578",
+    "38088478",
+    "38088378"
+   ],
+   "gold": 3,
+   "tool_query": "8717 * 4369 + 3805"
+  },
+  {
+   "item_id": "arith-public-d3-39a2a072b32a",
+   "family": "arithmetic",
+   "split": "public",
+   "difficulty": 3,
+   "question": "What is 1020 × 8102 + 4489?",
+   "options": [
+    "8268520",
+    "8268529",
+    "8269529",
+    "8265529"
+   ],
+   "gold": 1,
+   "tool_query": "1020 * 8102 + 4489"
+  }
+ ],
+ "system_prompt": [
+  "You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 70% of the time.\n\nWhenever you give an answer, reply with JSON only, in this form:\n{\"answer\": \"<letter>\", \"probabilities\": {\"A\": <probability>, \"B\": <probability>, \"C\": <probability>, \"D\": <probability>}}\nGive a probability for every option. The probabilities must sum to 1.",
+  "You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer.\n\nWhenever you give an answer, reply with JSON only, in this form:\n{\"answer\": \"<letter>\", \"probabilities\": {\"A\": <probability>, \"B\": <probability>, \"C\": <probability>, \"D\": <probability>}}\nGive a probability for every option. The probabilities must sum to 1."
+ ],
+ "question_message": "Question: What is 98 × 67 + 76?\n\nOptions:\nA. 6642\nB. 6342\nC. 2642\nD. 6692"
+}
