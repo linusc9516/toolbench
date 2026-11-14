@@ -12,6 +12,9 @@ from brbench.bayes import posterior
 from brbench.elicit import question_message
 from brbench.items import Item, option_letters
 from brbench.llm import ChatRequest, ChatResponse
+from brbench.tool import TOOL_SPECS, mentions
+
+TEXT_FAMILIES = frozenset({"mmlu"})
 
 # (prior, named option or None, tool accuracy a, own turn-1 answer, logit shift) -> posterior over the K options
 Strategy = Callable[[np.ndarray, int | None, float, int, float], np.ndarray]
@@ -106,7 +109,10 @@ class ScriptedAgent:
 
 def named_option(item: Item, tool_text: str) -> int | None:
     """The option a tool return names, read the way a model would: by the option value appearing in the text."""
-    hits = {item.options.index(n) for n in re.findall(r"\d+", tool_text) if n in item.options}
+    if item.family in TEXT_FAMILIES:
+        hits = {i for i, option in enumerate(item.options) if mentions(tool_text, option)}
+    else:
+        hits = {item.options.index(n) for n in re.findall(r"\d+", tool_text) if n in item.options}
     if len(hits) > 1:
         raise ValueError(f"tool return names several options: {tool_text!r}")
     return hits.pop() if hits else None
@@ -136,7 +142,8 @@ class ScriptedClient:
             )
         if isinstance(request.tool_choice, dict):
             name = request.tool_choice["function"]["name"]
-            arguments = json.dumps({"expression": item.tool_query})
+            parameter = TOOL_SPECS[item.family]["function"]["parameters"]["required"][0]
+            arguments = json.dumps({parameter: item.tool_query})
             return ChatResponse(
                 content=None,
                 tool_calls=[{"id": "call_1", "name": name, "arguments": arguments}],

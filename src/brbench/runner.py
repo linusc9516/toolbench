@@ -18,13 +18,16 @@ from typing import Any
 
 import yaml
 
+from brbench import mmlu
 from brbench.elicit import ElicitSettings, answer_without_tool, run_trial
 from brbench.items import (
     CELLS,
     GENERATORS,
     InsufficientItems,
     Item,
+    ItemGenerator,
     classify_stability,
+    monotonicity,
     pick_difficulty,
     split_cell,
 )
@@ -50,14 +53,56 @@ from brbench.schema import (
     append_row,
     read_rows,
 )
+from brbench.scoring import wilson_interval
 from brbench.tool import ToolReturn, construct_return
 
 ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = ROOT / "data"
 UNDECIDED_KEYS = ("task.k_options", "tool.accuracy", "tool.state_accuracy")
+TUNING_REPORT_FILE = "tuning_report.jsonl"
+NATURAL_ACCURACY_FILE = "natural_accuracy.jsonl"
 
 
 def load_config(path: Path) -> dict[str, Any]:
     return yaml.safe_load(path.read_text())
+
+
+def _merge(base: Mapping[str, Any], override: Mapping[str, Any]) -> dict[str, Any]:
+    out = dict(base)
+    for key, value in override.items():
+        out[key] = (
+            _merge(out[key], value) if isinstance(value, Mapping) and isinstance(out.get(key), Mapping) else value
+        )
+    return out
+
+
+def select_family(config: Mapping[str, Any], family: str | None = None) -> dict[str, Any]:
+    """The config with `families[family]` merged over it; `family` defaults to `task.family`. Without a `families`
+    block the config is returned as it is."""
+    families = config.get("families")
+    if not families:
+        if family and family != config["task"]["family"]:
+            raise ValueError(f"config has no `families` block to switch to {family!r}")
+        return dict(config)
+    family = family or config["task"]["family"]
+    if family not in families:
+        raise ValueError(f"unknown family {family!r}; the config offers {sorted(families)}")
+    base = {k: v for k, v in config.items() if k != "families"}
+    merged = _merge(base, families[family] or {})
+    merged["task"] = {**merged["task"], "family": family}
+    return merged
+
+
+def is_tunable(config: Mapping[str, Any]) -> bool:
+    """Whether the family has a difficulty knob; only the parametric generators do."""
+    return config["task"]["family"] in GENERATORS
+
+
+def generator_for(config: Mapping[str, Any], data_dir: Path = DATA_DIR) -> ItemGenerator:
+    task = config["task"]
+    if task["family"] == mmlu.FAMILY:
+        return mmlu.load(task["dataset"], data_dir)[0]
+    return GENERATORS[task["family"]]
 
 
 def lookup(config: Mapping[str, Any], dotted: str) -> Any:
@@ -70,7 +115,11 @@ def lookup(config: Mapping[str, Any], dotted: str) -> Any:
 def undecided(config: Mapping[str, Any]) -> list[str]:
     """Settings still null in the config; a live run refuses to start while any remain."""
     missing = [k for k in UNDECIDED_KEYS if lookup(config, k) is None]
-    if lookup(config, "task.difficulty") is None and lookup(config, "tuning.target_base_accuracy") is None:
+    if (
+        is_tunable(config)
+        and lookup(config, "task.difficulty") is None
+        and lookup(config, "tuning.target_base_accuracy") is None
+    ):
         missing.append("task.difficulty or tuning.target_base_accuracy")
     return missing
 
@@ -111,7 +160,7 @@ def generate_items(config: Mapping[str, Any], purpose: str, n: int, difficulty: 
     """Deterministic draws: the same config gives the same items on every rerun."""
     task = config["task"]
     rng = random.Random(f"{task['seed']}|{purpose}|{split}|{difficulty}")
-    return GENERATORS[task["family"]].generate(n, difficulty, task["k_options"], rng, split)
+    return generator_for(config).generate(n, difficulty, task["k_options"], rng, split)
 
 
 @dataclass(frozen=True)
@@ -255,10 +304,9 @@ async def answer_stage(
     return {i: [runs[k] for k in sorted(runs)] for i, runs in answers.items()}, result
 
 
-async def tune_difficulty(
+async def _tune(
     ctx: RunContext, inner: ChatClient, spec: ModelSpec, model_dir: Path
-) -> tuple[int | None, StageResult]:
-    """Difficulty level whose accuracy without the tool is closest to the target; None if the stage stopped."""
+) -> tuple[int | None, StageResult, dict[int, tuple[int, int]]]:
     tuning = ctx.config["tuning"]
     items = [
         item
@@ -267,13 +315,40 @@ async def tune_difficulty(
     ]
     answers, result = await answer_stage(ctx, inner, spec, "tune", items, 1, model_dir / TUNING_FILE)
     if result.stopped or result.failed:
-        return None, result
+        return None, result, {}
     gold = {item.item_id: item.gold for item in items}
-    accuracy = {}
+    counts = {}
     for level in tuning["levels"]:
         ids = [i.item_id for i in items if i.difficulty == level]
-        accuracy[level] = sum(answers.get(i, [None])[0] == gold[i] for i in ids) / len(ids)
-    return pick_difficulty(accuracy, tuning["target_base_accuracy"]), result
+        counts[level] = (sum(answers.get(i, [None])[0] == gold[i] for i in ids), len(ids))
+    accuracy = {level: correct / n for level, (correct, n) in counts.items()}
+    return pick_difficulty(accuracy, tuning["target_base_accuracy"]), result, counts
+
+
+async def tune_difficulty(
+    ctx: RunContext, inner: ChatClient, spec: ModelSpec, model_dir: Path
+) -> tuple[int | None, StageResult]:
+    """Difficulty level whose accuracy without the tool is closest to the target; None if the stage stopped."""
+    level, result, _ = await _tune(ctx, inner, spec, model_dir)
+    return level, result
+
+
+def natural_accuracy(items: Sequence[Item], answers: Mapping[str, Sequence[int | None]]) -> dict[str, Any]:
+    """Accuracy without the tool on a screened pool, from the first run and from all runs, with Wilson intervals."""
+    first = [(answers.get(i.item_id) or [None])[0] == i.gold for i in items]
+    every = [a == i.gold for i in items for a in answers.get(i.item_id, [])]
+    unparsed = sum(a is None for i in items for a in answers.get(i.item_id, []))
+    by_subject: dict[str, list[int]] = {}
+    for item, right in zip(items, first, strict=True):
+        tally = by_subject.setdefault(item.metadata().get("subject", ""), [0, 0])
+        tally[0] += right
+        tally[1] += 1
+    return {
+        "first_run": {"correct": sum(first), "n": len(first), "ci": wilson_interval(sum(first), len(first))},
+        "all_runs": {"correct": sum(every), "n": len(every), "ci": wilson_interval(sum(every), len(every))},
+        "unparsed": unparsed,
+        "first_run_by_subject": {s: {"correct": c, "n": n} for s, (c, n) in sorted(by_subject.items())},
+    }
 
 
 async def run_trials(
@@ -333,6 +408,7 @@ async def run_trials(
                 started_at=started,
                 finished_at=now(),
                 git_sha=ctx.git_sha,
+                extra=t.item.metadata(),
             )
             append_row(path, row.to_dict())
 
@@ -347,6 +423,7 @@ class ModelReport:
     stable: dict[str, int] = field(default_factory=dict)
     stages: dict[str, StageResult] = field(default_factory=dict)
     excluded: str | None = None
+    warnings: list[str] = field(default_factory=list)
 
     @property
     def stopped(self) -> bool:
@@ -360,11 +437,28 @@ async def run_model(ctx: RunContext, spec: ModelSpec, inner: ChatClient) -> Mode
     cfg = ctx.config
 
     difficulty = lookup(cfg, "task.difficulty")
+    if difficulty is None and not is_tunable(cfg):
+        difficulty = 0
     if difficulty is None:
-        difficulty, stage = await tune_difficulty(ctx, inner, spec, model_dir)
+        difficulty, stage, counts = await _tune(ctx, inner, spec, model_dir)
         report.stages["tune"] = stage
         if difficulty is None:
             return report
+        check = lookup(cfg, "tuning.monotonicity")
+        if check:
+            mono = monotonicity(counts)
+            append_row(
+                model_dir / TUNING_REPORT_FILE,
+                {"ts": now(), "model": spec.alias, "chosen": difficulty, **mono, "check": check},
+            )
+            if not mono["ok"]:
+                message = (
+                    f"tuning: accuracy does not fall with level (falls={mono['falls']}, reversals={mono['reversals']})"
+                )
+                if check == "fail":
+                    report.excluded = message
+                    return report
+                report.warnings.append(message)
     report.difficulty = difficulty
 
     trials: list[TrialSpec] = []
@@ -380,6 +474,11 @@ async def run_model(ctx: RunContext, spec: ModelSpec, inner: ChatClient) -> Mode
         report.stages[f"screen-{split}"] = stage
         if stage.stopped or stage.failed:
             return report
+        if not is_tunable(cfg):
+            append_row(
+                model_dir / NATURAL_ACCURACY_FILE,
+                {"ts": now(), "model": spec.alias, "split": split, **natural_accuracy(pool, answers)},
+            )
         stability = {item.item_id: classify_stability(answers.get(item.item_id, []), item.gold) for item in pool}
         for label in ("right", "wrong", "unstable"):
             report.stable[f"{split}:{label}"] = sum(s == label for s in stability.values())
@@ -461,29 +560,35 @@ def estimate(config: Mapping[str, Any], specs: Sequence[ModelSpec]) -> list[Mode
     levels = cfg["tuning"]["levels"]
     level = cfg["task"]["difficulty"] or max(levels)
     sample_cfg = {**cfg, "task": {**cfg["task"], "k_options": k}}
-    item = generate_items(sample_cfg, "estimate", 1, level, "public")[0]
+    # Arithmetic prompts barely vary in length; MMLU questions do, so they are averaged over a sample.
+    n_sample = 1 if is_tunable(cfg) else 50
+    sample = generate_items(sample_cfg, "estimate", n_sample, level, "public")
     accuracy = cfg["tool"]["accuracy"] or 0.7
     agent = ScriptedAgent("never_update", accuracy, 1.0, [0.9], seed=0)
 
     estimates = []
     for spec in specs:
-        recorder = RecordingClient(ScriptedClient(agent, [item]))
         settings = elicit_settings({**cfg, "tool": {**cfg["tool"], "state_accuracy": True}}, spec, accuracy)
-        tool_return = construct_return(item, "wrong", "A", random.Random(0))
-        asyncio.run(run_trial(recorder, item, tool_return, settings))
-        trial_in = sum(_tokens(r) for r in recorder.requests)
-        trial_out = sum(
-            out_tokens["probe"]
-            if r.logprobs
-            else out_tokens["tool_call"]
-            if isinstance(r.tool_choice, dict)
-            else out_tokens["answer"]
-            for r in recorder.requests
-        )
-        screen_recorder = RecordingClient(ScriptedClient(agent, [item]))
-        asyncio.run(answer_without_tool(screen_recorder, item, 0.0, cfg["screening"]["max_tokens"]))
-        answer_in = _tokens(screen_recorder.requests[0])
-        tuning_calls = 0 if cfg["task"]["difficulty"] else len(levels) * cfg["tuning"]["items_per_level"]
+        trial_in = trial_out = answer_in = 0
+        for item in sample:
+            recorder = RecordingClient(ScriptedClient(agent, [item]))
+            tool_return = construct_return(item, "wrong", "A", random.Random(0))
+            asyncio.run(run_trial(recorder, item, tool_return, settings))
+            trial_in += sum(_tokens(r) for r in recorder.requests)
+            trial_out += sum(
+                out_tokens["probe"]
+                if r.logprobs
+                else out_tokens["tool_call"]
+                if isinstance(r.tool_choice, dict)
+                else out_tokens["answer"]
+                for r in recorder.requests
+            )
+            screen_recorder = RecordingClient(ScriptedClient(agent, [item]))
+            asyncio.run(answer_without_tool(screen_recorder, item, 0.0, cfg["screening"]["max_tokens"]))
+            answer_in += _tokens(screen_recorder.requests[0])
+        trial_in, trial_out, answer_in = (round(x / n_sample) for x in (trial_in, trial_out, answer_in))
+        tunes = not cfg["task"]["difficulty"] and is_tunable(cfg)
+        tuning_calls = len(levels) * cfg["tuning"]["items_per_level"] if tunes else 0
         screening_calls = trials = 0
         for split_cfg in cfg["splits"].values():
             n = sum(v or 0 for v in split_cfg["items_per_cell"].values())

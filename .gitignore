@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 logs/
+/data/
 
 # LaTeX build output
 paper/*.aux

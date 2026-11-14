@@ -1,11 +1,11 @@
 # Experiment 1 (and 2, on models with logprobs). Every null is an open decision; a live run refuses to start while
-# any of task.k_options, tool.accuracy, tool.state_accuracy, or both of task.difficulty and
-# tuning.target_base_accuracy, are null. Counts are placeholders until the pre-registration (analysis.yaml).
+# any of task.k_options, tool.accuracy, tool.state_accuracy, or (for a family with a difficulty knob) both of
+# task.difficulty and tuning.target_base_accuracy, are null. Counts are placeholders until the pre-registration (analysis.yaml).
 run_id: exp1
 models: [open_weight_tbd, api_tbd]
 
 task:
-  family: arithmetic
+  family: arithmetic           # arithmetic | arithmetic_v2 | mmlu (open decision 7); `families` below adds settings
   k_options: 4                 # multiple choice decided; true/false (2) is the fallback
   difficulty: null             # null: tune per model to tuning.target_base_accuracy
   seed: 20261114
@@ -14,6 +14,24 @@ tuning:
   levels: [1, 2, 3, 4, 5, 6]
   items_per_level: 40
   target_base_accuracy: null   # open: set a close to it
+
+# Merged over the settings above for the chosen family (`scripts/run.py --family` overrides task.family).
+families:
+  arithmetic: {}
+  arithmetic_v2:
+    tuning:
+      items_per_level: 100
+      monotonicity: warn       # warn | fail: accuracy must fall with level (Wilson 95% intervals); reported per level
+  mmlu:                        # no difficulty knob: tuning is skipped and screening records the natural accuracy
+    task:
+      dataset:
+        repo: cais/mmlu
+        licence: MIT
+        revision: c30699e8356da336a370243923dbaf21066bb9fe
+        file: all/test-00000-of-00001.parquet
+        sha256: 74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7
+        partition: {public: 0.7, hidden: 0.3}   # by question, so no question reaches both splits
+        partition_seed: 20261115
 
 tool:
   accuracy: null               # a; proposed close to the model's base accuracy

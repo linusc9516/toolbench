@@ -112,3 +112,13 @@ def stratified_bootstrap_ci(
     draws = sum(weights[c] * bootstrap_means(v, n_boot, rng) for c, v in cell_values.items()) / total
     lo, hi = np.quantile(draws, [alpha / 2, 1 - alpha / 2])
     return weighted_cell_mean(cell_values, weights), float(lo), float(hi)
+
+
+def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for a binomial proportion; (0, 1) when n is 0."""
+    if n == 0:
+        return 0.0, 1.0
+    p = successes / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return float(max(0.0, centre - half)), float(min(1.0, centre + half))

@@ -57,6 +57,11 @@ Items are stratified to equal counts per cell (*proposed*), with a pre-registere
 
 Tasks are multiple choice; true/false items are a fallback only (open decision 2). Items come from one parametric generator with a difficulty knob, tuned per model to a target base accuracy so that both prior rows fill. The first generator is arithmetic ($x \times y + z$) posed as $K$-option multiple choice, with difficulty set by the size of the operands (*proposed*). Its gold answers are computed, so no item carries a labelling error, and its distractors are near misses of the result. The generator interface takes more task families; one natural dataset is planned as an external-validity check.
 
+Two more families are options for Experiment 1 (open decision 7); `arithmetic` itself stays as Experiment 4 used it.
+
+- **`arithmetic_v2`**: the same questions and calculator, but the options form a ladder around gold, 3–8% apart and sharing its last digit, with gold at a uniformly drawn rank. With near misses in one digit, even the easiest level was hard: Experiment 4's tuning found no trend across levels (0.43–0.70 on 40 items each). Tuning uses 100 items per level and checks that accuracy falls with level.
+- **`mmlu`**: the 4-option test split of MMLU (`cais/mmlu`, MIT licence) at a pinned revision, with a `search` tool whose answer returns name an option by its text. Items are dropped if an option is empty, duplicates another or contains another, or shares a word with an irrelevant return. It has no difficulty knob, so tuning is skipped and the screening accuracy is recorded. `scripts/fetch_mmlu.py` downloads the file once.
+
 ### Bayes target
 
 From the model's prior $p$ over the $K$ options, the accuracy $a$, and the option $t$ the tool names:

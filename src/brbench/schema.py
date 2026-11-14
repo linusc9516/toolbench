@@ -118,7 +118,8 @@ def read_rows(path: Path) -> tuple[list[dict[str, Any]], int]:
     if not path.exists():
         return [], 0
     rows, bad = [], 0
-    for line in path.read_text().splitlines():
+    # Only "\n" ends a row: splitlines() also splits on U+0085 and U+2028, which occur inside MMLU questions.
+    for line in path.read_text(encoding="utf-8").split("\n"):
         if not line.strip():
             continue
         try:
