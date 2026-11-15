@@ -470,7 +470,7 @@ def reporting_table(results: dict[str, Any], e: Path) -> str:
     ]
     short = {"qwen3_8_27b": "Qwen", "nemotron_3_5_lightning": "Nemotron", "deepseek_v4_pro": "DeepSeek"}
     lines = [
-        "\\begin{table}[t]",
+        "\\begin{table*}[t]",
         "\\centering\\small\\setlength{\\tabcolsep}{3pt}",
         "\\begin{tabular}{lccc}",
         "\\toprule",
@@ -484,7 +484,7 @@ def reporting_table(results: dict[str, Any], e: Path) -> str:
         "``Bayes reported on the grid'' is the exact Bayes posterior from each logged prior, floored at 0.05 and "
         "rounded to 0.05, a worst case for coarse reporting. Bayes is 1 for $\\beta$ and 0 for regret and $d$.}",
         "\\label{tab:reporting}",
-        "\\end{table}",
+        "\\end{table*}",
     ]
     return "\n".join(lines) + "\n"
 
