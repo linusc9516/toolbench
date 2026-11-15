@@ -147,9 +147,9 @@ def tests_table(results: dict[str, dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-EXP3_MODELS = {
-    "nemotron_3_5_lightning": "Nemotron-3.5-Lightning",
+EXP3_MODELS = {  # same column order as every other table
     "qwen3_8_27b_openrouter": "Qwen3.8-27B",
+    "nemotron_3_5_lightning": "Nemotron-3.5-Lightning",
     "deepseek_v4_pro": "DeepSeek-V4-Pro",
 }
 
