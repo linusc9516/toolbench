@@ -7,7 +7,6 @@ call and its return.
 
 import json
 import math
-import re
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -74,18 +73,30 @@ def question_message(item: Item) -> str:
     return "\n".join(lines)
 
 
+def _last_answer_object(content: str) -> dict[str, Any] | None:
+    """The last JSON object with an `answer` or `probabilities` key: a model that reasons in text before its JSON
+    may use braces (LaTeX, sets) earlier in the reply."""
+    decoder = json.JSONDecoder()
+    for start in reversed([i for i, ch in enumerate(content) if ch == "{"]):
+        try:
+            obj, _ = decoder.raw_decode(content, start)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and ("answer" in obj or "probabilities" in obj):
+            return obj
+    return None
+
+
 def parse_stated(content: str | None, k: int) -> StatedReading:
     """Answer index and probabilities over all K options from a JSON reply; percentages are accepted."""
     letters = option_letters(k)
     if not content:
         return StatedReading(None, None, None, "empty reply")
-    match = re.search(r"\{.*\}", content, re.DOTALL)
-    if not match:
+    if "{" not in content:
         return StatedReading(None, None, None, "no JSON object")
-    try:
-        obj = json.loads(match.group(0))
-    except json.JSONDecodeError as exc:
-        return StatedReading(None, None, None, f"invalid JSON: {exc.msg}")
+    obj = _last_answer_object(content)
+    if obj is None:
+        return StatedReading(None, None, None, "invalid JSON: no decodable answer object")
     answer_letter = str(obj.get("answer", "")).strip().upper()
     answer = letters.index(answer_letter) if answer_letter in letters else None
     probs = obj.get("probabilities")

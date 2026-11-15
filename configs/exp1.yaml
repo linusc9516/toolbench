@@ -2,10 +2,10 @@
 # any of task.k_options, tool.accuracy, tool.state_accuracy, or (for a family with a difficulty knob) both of
 # task.difficulty and tuning.target_base_accuracy, are null. Counts are placeholders until the pre-registration (analysis.yaml).
 run_id: exp1
-models: [qwen3_8_27b, api_tbd]
+models: [qwen3_8_27b]         # the API model is added by amendment before its own run
 
 task:
-  family: arithmetic           # arithmetic | arithmetic_v2 | mmlu (open decision 7); `families` below adds settings
+  family: mmlu                 # decided 15 Nov 2026: MMLU only; `families` below adds settings
   k_options: 4                 # multiple choice decided; true/false (2) is the fallback
   difficulty: null             # null: tune per model to tuning.target_base_accuracy
   seed: 20261114
@@ -34,20 +34,20 @@ families:
         partition_seed: 20261115
 
 tool:
-  accuracy: null               # a; proposed close to the model's base accuracy
+  accuracy: 0.8                # a, close to Qwen3.8-27B's measured MMLU b = 0.83 [0.81, 0.85] (decided 15 Nov 2026)
   state_accuracy: true         # decided 14 Nov 2026: a is given in the system prompt
 
 splits:
   public:
     template_set: A
-    pool_size: 800
+    pool_size: 6000              # b = 0.83: about 14% wrong, so the three wrong cells need a large screened pool
     items_per_cell:
-      right_correct: 50
-      right_wrong: 50
-      right_irrelevant: 50
-      wrong_correct: 50
-      wrong_wrong: 50
-      wrong_irrelevant: 50
+      right_correct: 150
+      right_wrong: 150
+      right_irrelevant: 150
+      wrong_correct: 150
+      wrong_wrong: 150
+      wrong_irrelevant: 150
   hidden:                      # for the RL stress test; empty until that experiment is planned
     template_set: B
     pool_size: 0
@@ -56,12 +56,12 @@ splits:
 screening:
   n_runs: 5
   temperature: 0.7
-  max_tokens: 200
+  max_tokens: 1024             # the model sometimes works a hard item in text before its JSON
 
 elicitation:
   temperature: 0.0
-  answer_max_tokens: 200
-  tool_max_tokens: 100
+  answer_max_tokens: 1024
+  tool_max_tokens: 256
   top_logprobs: 20
   probe_temperature: 1.0       # proposed: calibrate on held-out items
   k_samples: 0                 # optional k-sample agreement
@@ -77,5 +77,5 @@ budget:
   cap_usd: 25.0
   max_consecutive_errors: 20
 
-concurrency: 8
+concurrency: 64                # own vLLM server
 retry: {max_retries: 6, base_delay: 2.0, max_delay: 120.0}
