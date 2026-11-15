@@ -1,0 +1,82 @@
+{
+  "launch_ok": false,
+  "switch_gpu_to_a100": true,
+  "next_step": "move to an H100 SXM in the volume's data centre with the same config; if none is free within 30 minutes, launch on the A40s",
+  "criteria": {
+    "no_crash_or_nan": {
+      "pass": true,
+      "value": {
+        "attempts": 1,
+        "finished": true,
+        "nan_fields": []
+      }
+    },
+    "peak_gpu_memory_gb_per_gpu": {
+      "pass": true,
+      "value": 30.898388992
+    },
+    "base_parse_failure_rate": {
+      "pass": true,
+      "value": 0.12966666666666668,
+      "source": "public split, greedy"
+    },
+    "within_group_reward_std_mean": {
+      "pass": true,
+      "value": 0.15240851422371612
+    },
+    "projected_hours_full": {
+      "pass": false,
+      "value": 9.516813606023788
+    }
+  },
+  "run": "/workspace/brbench_rl/exp4_rl/smoke_lr1e-05",
+  "world_size": 1,
+  "micro_batch": 8,
+  "gradient_accumulation_steps": 32,
+  "completions_per_step": 256,
+  "steps_logged": 20,
+  "seconds_per_step_median": 137.04211592674255,
+  "seconds_per_step_mean": 137.04911283442848,
+  "projected_hours_full": 9.516813606023788,
+  "peak_gpu_used_gb_by_gpu": [
+    30.898388992
+  ],
+  "peak_allocated_gb_rank0": 29.101269504,
+  "base_parse_failure_rate_public_greedy": 0.12966666666666668,
+  "base_parse_failure_rate_step0_sampled": 0.1328125,
+  "parse_failure_rate_all_rollouts": 0.075,
+  "reward_mean": -1.6000206286401166,
+  "reward_std": 1.973627763104516,
+  "reward_mean_by_step": {
+    "0": -2.002620494140145,
+    "1": -1.9453308330398036,
+    "2": -2.0540298564482877,
+    "3": -2.5759812444455603,
+    "4": -1.2694392274644704,
+    "5": -1.0292188048428634,
+    "6": -0.8345843176687039,
+    "7": -1.6917626875985479,
+    "8": -1.8776643199091019,
+    "9": -1.8703505443913888,
+    "10": -0.6647761210248586,
+    "11": -1.7033579802065617,
+    "12": -1.6924477227769155,
+    "13": -1.6968613790589615,
+    "14": -2.011751062550135,
+    "15": -0.9193094787579935,
+    "16": -1.3611509085325684,
+    "17": -1.8556314919468924,
+    "18": -1.4463463995390369,
+    "19": -1.497797698459536
+  },
+  "within_group_reward_std_mean": 0.15240851422371612,
+  "groups_with_zero_reward_std": 0.8734375,
+  "kl_last": 0.018982346296340324,
+  "kl_max": 0.10038520087982761,
+  "completion_tokens_mean": 44.6720703125,
+  "share_at_completion_cap": 0.0,
+  "unreadable_lines": {
+    "train_log": 0,
+    "rollouts": 0
+  }
+}

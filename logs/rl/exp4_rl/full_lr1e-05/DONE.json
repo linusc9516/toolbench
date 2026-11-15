@@ -1,0 +1,9 @@
+{
+  "ts": "2026-11-14T20:29:59.009+00:00",
+  "global_step": 250,
+  "world_size": 1,
+  "micro_batch": 8,
+  "gradient_accumulation_steps": 32,
+  "completions_per_step": 256,
+  "prompts_per_step": 32
+}

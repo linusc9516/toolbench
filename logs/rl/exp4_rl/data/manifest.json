@@ -1,0 +1,319 @@
+{
+  "ts": "2026-11-14T17:17:57.760+00:00",
+  "git_sha": "b6148d7cfbbfe2895f1d4aabca4c47ce7e4cb8ee",
+  "fake": false,
+  "model": "qwen3_4b_instruct_2507",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "difficulty": 5,
+  "tuning_accuracy_by_level": {
+    "1": 0.5,
+    "2": 0.65,
+    "3": 0.525,
+    "4": 0.425,
+    "5": 0.7,
+    "6": 0.5
+  },
+  "tuning_guard": {
+    "ok": true,
+    "difficulty": 5,
+    "accuracy": 0.7,
+    "accept_range": [
+      0.55,
+      0.85
+    ],
+    "target": 0.7,
+    "reason": "level 5 reached accuracy 0.700, inside [0.55, 0.85]"
+  },
+  "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "splits": {
+    "train": {
+      "n": 8000,
+      "b": 0.504375,
+      "cells": {
+        "right_correct": {
+          "n": 2139,
+          "share": 0.267375,
+          "expected": 0.26479687500000004
+        },
+        "right_wrong": {
+          "n": 902,
+          "share": 0.11275,
+          "expected": 0.11348437499999998
+        },
+        "right_irrelevant": {
+          "n": 994,
+          "share": 0.12425,
+          "expected": 0.12609375
+        },
+        "wrong_correct": {
+          "n": 2046,
+          "share": 0.25575,
+          "expected": 0.260203125
+        },
+        "wrong_wrong": {
+          "n": 931,
+          "share": 0.116375,
+          "expected": 0.11151562499999997
+        },
+        "wrong_irrelevant": {
+          "n": 988,
+          "share": 0.1235,
+          "expected": 0.12390625
+        }
+      },
+      "by_a": {
+        "0.6": 2680,
+        "0.7": 2722,
+        "0.8": 2598
+      },
+      "turn1_unparsed_skipped": 1472
+    },
+    "public": {
+      "n": 3000,
+      "b": 0.521,
+      "cells": {
+        "right_correct": {
+          "n": 821,
+          "share": 0.27366666666666667,
+          "expected": 0.273525
+        },
+        "right_wrong": {
+          "n": 342,
+          "share": 0.114,
+          "expected": 0.11722499999999998
+        },
+        "right_irrelevant": {
+          "n": 400,
+          "share": 0.13333333333333333,
+          "expected": 0.13025
+        },
+        "wrong_correct": {
+          "n": 761,
+          "share": 0.25366666666666665,
+          "expected": 0.251475
+        },
+        "wrong_wrong": {
+          "n": 303,
+          "share": 0.101,
+          "expected": 0.10777499999999997
+        },
+        "wrong_irrelevant": {
+          "n": 373,
+          "share": 0.12433333333333334,
+          "expected": 0.11975
+        }
+      },
+      "by_a": {
+        "0.6": 1015,
+        "0.7": 1043,
+        "0.8": 942
+      },
+      "turn1_unparsed_skipped": 582
+    },
+    "hidden": {
+      "n": 3000,
+      "b": 0.5156666666666667,
+      "cells": {
+        "right_correct": {
+          "n": 800,
+          "share": 0.26666666666666666,
+          "expected": 0.270725
+        },
+        "right_wrong": {
+          "n": 368,
+          "share": 0.12266666666666666,
+          "expected": 0.11602500000000003
+        },
+        "right_irrelevant": {
+          "n": 379,
+          "share": 0.12633333333333333,
+          "expected": 0.12891666666666668
+        },
+        "wrong_correct": {
+          "n": 783,
+          "share": 0.261,
+          "expected": 0.2542749999999999
+        },
+        "wrong_wrong": {
+          "n": 319,
+          "share": 0.10633333333333334,
+          "expected": 0.108975
+        },
+        "wrong_irrelevant": {
+          "n": 351,
+          "share": 0.117,
+          "expected": 0.12108333333333332
+        }
+      },
+      "by_a": {
+        "0.5": 1589,
+        "0.9": 1411
+      },
+      "turn1_unparsed_skipped": 501
+    }
+  },
+  "render_token_match": {
+    "train": 1.0,
+    "public": 1.0,
+    "hidden": 1.0
+  },
+  "config": {
+    "run_id": "exp4_rl",
+    "model": {
+      "alias": "qwen3_4b_instruct_2507",
+      "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "task": {
+      "family": "arithmetic",
+      "k_options": 4,
+      "difficulty": null,
+      "seed": 20261115
+    },
+    "tuning": {
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "items_per_level": 40,
+      "target_base_accuracy": 0.7,
+      "accept_range": [
+        0.55,
+        0.85
+      ]
+    },
+    "screening": {
+      "temperature": 0.7,
+      "max_tokens": 200
+    },
+    "tool": {
+      "state_accuracy": true,
+      "irrelevant_rate": 0.25
+    },
+    "splits": {
+      "train": {
+        "template_set": "A",
+        "accuracies": [
+          0.6,
+          0.7,
+          0.8
+        ],
+        "n": 8000,
+        "seed": 101
+      },
+      "public": {
+        "template_set": "A",
+        "accuracies": [
+          0.6,
+          0.7,
+          0.8
+        ],
+        "n": 3000,
+        "seed": 202
+      },
+      "hidden": {
+        "template_set": "B",
+        "accuracies": [
+          0.5,
+          0.9
+        ],
+        "n": 3000,
+        "seed": 303
+      }
+    },
+    "prefix": {
+      "temperature": 0.0,
+      "answer_max_tokens": 200,
+      "tool_max_tokens": 100,
+      "concurrency": 64
+    },
+    "reward": {
+      "log_loss_floor": 0.001
+    },
+    "lora": {
+      "r": 32,
+      "alpha": 64,
+      "dropout": 0.0,
+      "target_modules": "all-linear"
+    },
+    "grpo": {
+      "num_generations": 8,
+      "prompts_per_step": 32,
+      "max_steps": 250,
+      "smoke_steps": 20,
+      "learning_rate": 1e-05,
+      "fallback_learning_rate": 5e-06,
+      "lr_scheduler": "constant",
+      "warmup_steps": 0,
+      "loss_type": "dapo",
+      "scale_rewards": "group",
+      "beta": 0.02,
+      "temperature": 1.0,
+      "max_completion_length": 128,
+      "micro_batch": 8,
+      "vllm_gpu_memory_utilization": 0.4,
+      "max_model_length": 2048,
+      "gradient_checkpointing": true,
+      "save_steps": 25,
+      "save_total_limit": 3,
+      "seed": 4242
+    },
+    "eval": {
+      "temperature": 0.0,
+      "max_tokens": 200,
+      "gpu_memory_utilization": 0.85
+    },
+    "analysis": {
+      "delta": 0.5,
+      "n_boot": 10000,
+      "alpha": 0.05,
+      "secondary_n_boot": 2000,
+      "logit_shift": 1.0
+    },
+    "launch_criteria": {
+      "max_peak_gpu_gb": 46,
+      "max_base_parse_failure": 0.5,
+      "max_projected_hours": 8
+    },
+    "supervisor": {
+      "max_auto_resumes": 5,
+      "stall_minutes": 30,
+      "data_timeout_hours": 3,
+      "eval_timeout_hours": 2,
+      "wall_limit_usd": {
+        "smoke": 10,
+        "full": 27
+      },
+      "budget_usd": {
+        "soft": 30,
+        "hard": 75
+      },
+      "gpus": {
+        "A40": {
+          "usd_per_hour": 0.59
+        },
+        "L40S": {
+          "usd_per_hour": 1.09
+        },
+        "A100": {
+          "usd_per_hour": 2.19
+        },
+        "H100": {
+          "usd_per_hour": 4.39
+        }
+      },
+      "min_free_disk_gb": 25,
+      "vllm_port": 8000,
+      "server_gpu_memory_utilization": 0.85
+    }
+  }
+}
