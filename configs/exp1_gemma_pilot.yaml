@@ -77,7 +77,7 @@ estimate:
 budget:
   cap_usd: 1.0
   max_consecutive_errors: 20
-concurrency: 64
+concurrency: 8
 retry:
   max_retries: 6
   base_delay: 2.0
