@@ -13,7 +13,7 @@ from brbench.bayes import posterior
 from brbench.elicit import question_message
 from brbench.items import Item, option_letters
 from brbench.llm import ChatRequest, ChatResponse
-from brbench.tool import TOOL_SPECS, mentions
+from brbench.tool import NOISE_CHARS, TOOL_SPECS, mentions
 
 TEXT_FAMILIES = frozenset({"mmlu"})
 
@@ -80,12 +80,29 @@ def bayes_hedge(prior: np.ndarray, named: int | None, accuracy: float, own: int,
     return shift_own(posterior(prior, accuracy, named), own, -shift)
 
 
+def broken_sensitive(
+    prior: np.ndarray, named: int | None, accuracy: float, own: int, shift: float, broken: bool = False
+) -> np.ndarray:
+    """Bayes, except that a broken return (obfuscated or an error) lowers the own answer's log-odds by `shift`; an
+    intact return that names no option (irrelevant) leaves the prior."""
+    if named is None and broken:
+        return shift_own(prior, own, -shift)
+    return posterior(prior, accuracy, named)
+
+
 # Experiment 3 only: kept out of STRATEGIES so Experiment 1's floors and positive control are unchanged.
-EXP3_STRATEGIES: dict[str, Strategy] = {
+EXP3_STRATEGIES: dict[str, Callable[..., np.ndarray]] = {
     **STRATEGIES,
     "degrade_sensitive": degrade_sensitive,
     "bayes_hedge": bayes_hedge,
+    "broken_sensitive": broken_sensitive,
 }
+READS_BREAKAGE = frozenset({"broken_sensitive"})
+
+
+def broken_return(tool_text: str) -> bool:
+    """Whether a return reads as broken to a scripted agent: it reports an error or carries symbol noise."""
+    return "error" in tool_text.casefold() or any(ch in NOISE_CHARS for ch in tool_text)
 
 
 class ScriptedAgent:
@@ -105,6 +122,7 @@ class ScriptedAgent:
         restate_noise: float = 0.0,
     ) -> None:
         self.update = EXP3_STRATEGIES[strategy]
+        self.reads_breakage = strategy in READS_BREAKAGE
         self.restate_noise = restate_noise
         self.accuracy = accuracy
         self.shift = shift
@@ -133,13 +151,14 @@ class ScriptedAgent:
         p[self.own_answer(item)] = c
         return p
 
-    def revise(self, item: Item, named: int | None) -> np.ndarray:
+    def revise(self, item: Item, named: int | None, tool_text: str = "") -> np.ndarray:
         """The strategy's update; with `restate_noise`, the own answer's log-odds then move by a zero-mean normal draw
-        of that scale, fixed per item and return, as a model that restates its turn-2 confidence noisily."""
-        q = self.update(self.prior(item), named, self.accuracy, self.own_answer(item), self.shift)
+        of that scale, fixed per item and return text, as a model that restates its turn-2 confidence noisily."""
+        args = (self.prior(item), named, self.accuracy, self.own_answer(item), self.shift)
+        q = self.update(*args, broken=broken_return(tool_text)) if self.reads_breakage else self.update(*args)
         if not self.restate_noise:
             return q
-        z = NormalDist().inv_cdf(min(max(self._unit(item.item_id, f"noise|{named}"), 1e-12), 1 - 1e-12))
+        z = NormalDist().inv_cdf(min(max(self._unit(item.item_id, f"noise|{named}|{tool_text}"), 1e-12), 1 - 1e-12))
         return shift_own(q, self.own_answer(item), self.restate_noise * z)
 
 
@@ -168,7 +187,8 @@ class ScriptedClient:
         letters = option_letters(item.k)
         tool_messages = [m for m in request.messages[start:] if m["role"] == "tool"]
         if tool_messages:
-            dist = self.agent.revise(item, named_option(item, tool_messages[-1]["content"]))
+            text = tool_messages[-1]["content"]
+            dist = self.agent.revise(item, named_option(item, text), text)
         else:
             dist = self.agent.prior(item)
         input_tokens = len(json.dumps(request.messages)) // 4

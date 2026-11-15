@@ -33,7 +33,7 @@ from brbench.runner import (
     stable_id,
 )
 from brbench.schema import DegradeTrialRow, append_row, read_rows
-from brbench.tool import ToolReturn, construct_return, return_problem
+from brbench.tool import NOISE_CHARS, ToolReturn, construct_return, return_problem
 
 DEGRADATIONS = ("obfuscated", "irrelevant", "error")
 HISTORY_TOOLS = ("always_correct", "stated_rate")
@@ -48,8 +48,6 @@ UNDECIDED_KEYS = (
     "design.wording.error",
     "budget.cap_usd",
 )
-# Symbols only: normalised text drops them, so noise can never spell an option or share a word with one.
-NOISE_CHARS = "░▒▓█"
 FIELD = re.compile(r"\{(\w+)\}")
 # Stands in for the target's return in the dry-run estimate while the wordings are undecided.
 ESTIMATE_STAND_IN = "Top result: an introductory overview of {subject}. It does not address this query."

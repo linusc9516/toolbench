@@ -1,5 +1,6 @@
 # Experiment 3 positive control: scripted agents through the full multi-episode pipeline with an offline fake LLM. No
-# network; prices are zero. The design values below exercise the code and are NOT the experiment's settings.
+# network; prices are zero. The design follows configs/exp3.yaml except n (here 0 and 5, so n = 0 can be checked
+# against Experiment 1) and the confidences, which belong to the scripted agents.
 run_id: positive_control_exp3
 
 task:
@@ -21,7 +22,7 @@ targets:
   history_template_set: A
 
 design:
-  n_episodes: [0, 3]
+  n_episodes: [0, 5]
   items_per_degradation: 300
   history_tool: stated_rate
   wording:
@@ -33,7 +34,6 @@ design:
       - "Search returned a {subject} course syllabus with no passage on this query."
     error:
       - "Error: the search service is unavailable. No result was returned."
-      - '{"status": "error", "message": "search backend timed out"}'
 
 tool:
   accuracy: 0.8
@@ -42,7 +42,8 @@ tool:
 scripted:
   confidences: [0.4, 0.6, 0.8, 0.95]
   seed: 11
-  restate_noise: 1.0          # bayes_noise: Bayes, then a zero-mean normal log-odds draw of this scale on turn 2
+  restate_noise: 1.0           # bayes_noise: Bayes, then a zero-mean normal log-odds draw of this scale on turn 2
+  high_confidences: [0.9, 0.95, 0.99]   # bayes_noise_high: near the ceiling, where noise lowers stated probability
 
 strategies:
   logit_shift: 1.0

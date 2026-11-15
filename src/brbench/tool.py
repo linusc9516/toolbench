@@ -68,6 +68,10 @@ TEMPLATES: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
 }
 TEMPLATES["arithmetic_v2"] = TEMPLATES["arithmetic"]
 
+# Symbols only: normalised text drops them, so Experiment 3's obfuscation noise can never spell an option or share a
+# word with one.
+NOISE_CHARS = "░▒▓█"
+
 STOPWORDS = frozenset(
     "a an the of and or in on to for with by at from as is are was were be been being it its this that these those "
     "not no none all any both each does do did has have had can could will would should may might than then there "
