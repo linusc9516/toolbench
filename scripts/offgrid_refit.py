@@ -1,10 +1,15 @@
 """Exploratory (docs/DECISIONS.md #90): the declared update-weight fit on turn-2 replies off and on the 0.05 grid."""
 
-import sys, json, numpy as np
+import json
+import sys
+
+import numpy as np
 
 sys.path.insert(0, "scripts")
 from pathlib import Path
+
 from analyze import derive, update_weights
+
 from brbench.items import RELEVANT_CELLS
 from brbench.schema import read_rows
 
