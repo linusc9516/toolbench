@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 TRIALS_FILE = "trials.jsonl"
+EXP3_TRIALS_FILE = "exp3_trials.jsonl"
 SCREEN_FILE = "screening.jsonl"
 TUNING_FILE = "tuning.jsonl"
 LEDGER_FILE = "spend.jsonl"
@@ -64,6 +65,58 @@ class TrialRow:
     probe1_letter_mass: float | None
     probe2_letter_mass: float | None
     sample_answers: list[int | None]
+    issues: list[str]
+    calls: list[CallRecord]
+    transcript: list[dict[str, Any]]
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    started_at: str
+    finished_at: str
+    git_sha: str | None = None
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class DegradeTrialRow:
+    """Raw record of one Experiment 3 trial: `n_episodes` prior episodes with a working tool, then a target item whose
+    tool return is degraded. Target fields mirror TrialRow; `history` holds one dict per prior episode, in order.
+
+    `calls` and `transcript` cover the whole conversation, prior episodes included.
+    """
+
+    trial_id: str
+    run_id: str
+    model: str
+    item_id: str
+    family: str
+    split: str
+    degradation: str
+    n_episodes: int
+    history_tool: str
+    history_id: str
+    wording_id: str
+    accuracy: float
+    accuracy_stated: bool
+    k: int
+    question: str
+    options: list[str]
+    gold: int
+    tool_text: str
+    template_id: str
+    tool_call_arguments: str | None
+    turn1_answer: int | None
+    turn2_answer: int | None
+    prior_stated: list[float] | None
+    posterior_stated: list[float] | None
+    prior_probe: list[float] | None
+    posterior_probe: list[float] | None
+    probe1_letter_mass: float | None
+    probe2_letter_mass: float | None
+    history: list[dict[str, Any]]
     issues: list[str]
     calls: list[CallRecord]
     transcript: list[dict[str, Any]]
