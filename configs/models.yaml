@@ -31,6 +31,17 @@ models:
       reasoning: {enabled: false}
     price_in_per_mtok: 0.07           # OpenRouter list price for CoreWeave, 15 Nov 2026
     price_out_per_mtok: 0.20
+  gemma_4_31b:
+    provider: openai_compatible      # OpenRouter, pinned to one provider; logprobs give it the probe (Experiment 2)
+    model_id: google/gemma-4-31b-it
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: API_PROVIDER_KEY
+    logprobs: true
+    extra_body:
+      provider: {order: [Novita], allow_fallbacks: false, require_parameters: true}   # bf16 weights, returns logprobs
+      reasoning: {enabled: false}
+    price_in_per_mtok: 0.14           # OpenRouter list price for Novita, 15 Nov 2026
+    price_out_per_mtok: 0.40
   api_tbd:
     provider: openai_compatible      # hosted API; stated confidence only unless it returns logprobs
     model_id: TODO

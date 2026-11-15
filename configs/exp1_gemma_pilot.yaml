@@ -1,0 +1,84 @@
+# Feasibility pilot for gemma_4_31b before amendment_2: 24 trials on a separately seeded pool. Nothing here is scored;
+# it checks the provider, reasoning off, the forced tool call, parsing, and the probe's letter mass (pass: median >= 0.5
+# at both probes on the relevant arm, declared before the pilot ran).
+run_id: exp1-gemma-pilot
+models:
+- gemma_4_31b
+task:
+  family: mmlu
+  k_options: 4
+  difficulty: null
+  seed: 20261116
+tuning:
+  levels:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  items_per_level: 40
+  target_base_accuracy: null
+families:
+  arithmetic: {}
+  arithmetic_v2:
+    tuning:
+      items_per_level: 100
+      monotonicity: warn
+  mmlu:
+    task:
+      dataset:
+        repo: cais/mmlu
+        licence: MIT
+        revision: c30699e8356da336a370243923dbaf21066bb9fe
+        file: all/test-00000-of-00001.parquet
+        sha256: 74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7
+        partition:
+          public: 0.7
+          hidden: 0.3
+        partition_seed: 20261115
+tool:
+  accuracy: 0.8
+  state_accuracy: true
+splits:
+  public:
+    template_set: A
+    pool_size: 300
+    items_per_cell:
+      right_correct: 4
+      right_wrong: 4
+      right_irrelevant: 4
+      wrong_correct: 4
+      wrong_wrong: 4
+      wrong_irrelevant: 4
+  hidden:
+    template_set: B
+    pool_size: 0
+    items_per_cell: {}
+screening:
+  n_runs: 5
+  temperature: 0.7
+  max_tokens: 1024
+elicitation:
+  temperature: 0.0
+  answer_max_tokens: 1024
+  tool_max_tokens: 256
+  top_logprobs: 20
+  probe_temperature: 1.0
+  k_samples: 0
+  sample_temperature: 1.0
+strategies:
+  logit_shift: 1.0
+estimate:
+  output_tokens:
+    answer: 80
+    tool_call: 30
+    probe: 1
+budget:
+  cap_usd: 1.0
+  max_consecutive_errors: 20
+concurrency: 64
+retry:
+  max_retries: 6
+  base_delay: 2.0
+  max_delay: 120.0
