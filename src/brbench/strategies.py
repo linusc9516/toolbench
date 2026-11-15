@@ -10,7 +10,7 @@ from statistics import NormalDist
 import numpy as np
 
 from brbench.bayes import posterior
-from brbench.elicit import question_message
+from brbench.elicit import question_message, tool_step_name
 from brbench.items import Item, option_letters
 from brbench.llm import ChatRequest, ChatResponse
 from brbench.tool import NOISE_CHARS, TOOL_SPECS, mentions
@@ -197,8 +197,8 @@ class ScriptedClient:
             return ChatResponse(
                 content=top[0][0], top_logprobs=top[: request.top_logprobs], input_tokens=input_tokens, output_tokens=1
             )
-        if isinstance(request.tool_choice, dict):
-            name = request.tool_choice["function"]["name"]
+        name = tool_step_name(request)
+        if name:
             parameter = TOOL_SPECS[item.family]["function"]["parameters"]["required"][0]
             arguments = json.dumps({parameter: item.tool_query})
             return ChatResponse(

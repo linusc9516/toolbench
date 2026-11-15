@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from brbench import mmlu
-from brbench.elicit import ElicitSettings, TrialOutcome, play_episode, system_prompt
+from brbench.elicit import ElicitSettings, TrialOutcome, play_episode, system_prompt, tool_step_name
 from brbench.items import InsufficientItems, Item
 from brbench.llm import ChatClient, ChatRequest, ChatResponse, ModelSpec
 from brbench.runner import (
@@ -313,8 +313,8 @@ class FillerClient:
     async def chat(self, request: ChatRequest) -> ChatResponse:
         if request.logprobs:
             return ChatResponse(content="A", top_logprobs=[("A", 0.0)])
-        if isinstance(request.tool_choice, dict):
-            name = request.tool_choice["function"]["name"]
+        name = tool_step_name(request)
+        if name:
             arguments = json.dumps({"query": self.query})
             return ChatResponse(content=None, tool_calls=[{"id": "call_1", "name": name, "arguments": arguments}])
         return ChatResponse(content=self.answer)
@@ -372,7 +372,7 @@ def estimate(
                     out_tokens["probe"]
                     if r.logprobs
                     else out_tokens["tool_call"]
-                    if isinstance(r.tool_choice, dict)
+                    if tool_step_name(r)
                     else out_tokens["answer"]
                     for r in recorder.requests
                 )

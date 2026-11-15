@@ -153,6 +153,7 @@ def elicit_settings(config: Mapping[str, Any], spec: ModelSpec, accuracy: float)
         probe_temperature=e.get("probe_temperature", 1.0),
         k_samples=e.get("k_samples", 0),
         sample_temperature=e.get("sample_temperature", 1.0),
+        force_tool=spec.force_tool,
     )
 
 

@@ -42,6 +42,29 @@ models:
       reasoning: {enabled: false}
     price_in_per_mtok: 0.14           # OpenRouter list price for Novita, 15 Nov 2026
     price_out_per_mtok: 0.40
+  deepseek_v4_pro:
+    provider: openai_compatible      # OpenRouter, pinned to one provider; logprobs give it the probe
+    model_id: deepseek/deepseek-v4-pro
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: API_PROVIDER_KEY
+    logprobs: true
+    extra_body:
+      provider: {order: [StreamLake], allow_fallbacks: false, require_parameters: true}   # fp8, the only cheap provider with logprobs
+      reasoning: {enabled: false}
+    force_tool: false                 # no provider accepts a named or "required" tool_choice; "auto" after the nudge
+    price_in_per_mtok: 0.21           # OpenRouter list price for StreamLake, 15 Nov 2026
+    price_out_per_mtok: 0.42
+  qwen3_8_27b_openrouter:
+    provider: openai_compatible      # the Experiment 1 Qwen model, served by an OpenRouter provider instead of our vLLM pod
+    model_id: qwen/qwen3.8-27b
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: API_PROVIDER_KEY
+    logprobs: true
+    extra_body:
+      provider: {order: [Near AI], allow_fallbacks: false, require_parameters: true}   # fp8; weights revision not exposed
+      reasoning: {enabled: false}
+    price_in_per_mtok: 0.04           # OpenRouter list price for Near AI, 15 Nov 2026
+    price_out_per_mtok: 1.35
   api_tbd:
     provider: openai_compatible      # hosted API; stated confidence only unless it returns logprobs
     model_id: TODO

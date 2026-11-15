@@ -46,6 +46,7 @@ class ElicitSettings:
     probe_temperature: float = 1.0
     k_samples: int = 0
     sample_temperature: float = 1.0
+    force_tool: bool = True
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,15 @@ def parse_stated(content: str | None, k: int) -> StatedReading:
         return StatedReading(answer, None, raw_sum, f"probabilities sum to {raw_sum}")
     dist = [v / raw_sum for v in values]
     return StatedReading(answer, dist, raw_sum, None)
+
+
+def tool_step_name(request: ChatRequest) -> str | None:
+    """The tool a request asks the model to call: a named tool_choice, or "auto" right after the tool nudge."""
+    if isinstance(request.tool_choice, dict):
+        return request.tool_choice["function"]["name"]
+    if request.tool_choice == "auto" and request.tools and request.messages[-1].get("content") == TOOL_NUDGE:
+        return request.tools[0]["function"]["name"]
+    return None
 
 
 @dataclass
@@ -205,13 +215,14 @@ async def play_episode(
         calls.append(_record("probe1", rp))
 
     messages.append({"role": "user", "content": TOOL_NUDGE})
+    forced = {"type": "function", "function": {"name": spec["function"]["name"]}}
     rt = await client.chat(
         ChatRequest(
             messages=list(messages),
             max_tokens=s.tool_max_tokens,
             temperature=s.temperature,
             tools=tools,
-            tool_choice={"type": "function", "function": {"name": spec["function"]["name"]}},
+            tool_choice=forced if s.force_tool else "auto",
         )
     )
     calls.append(_record("tool_call", rt))
@@ -219,7 +230,8 @@ async def play_episode(
         call = rt.tool_calls[0]
         call_id, arguments = call.get("id") or "call_0", call.get("arguments")
     else:
-        issues.append("no tool call despite forced tool_choice; return injected under a synthetic call")
+        reason = "forced tool_choice" if s.force_tool else "the nudge"
+        issues.append(f"no tool call despite {reason}; return injected under a synthetic call")
         call_id, arguments = "call_0", None
     messages.append(
         {

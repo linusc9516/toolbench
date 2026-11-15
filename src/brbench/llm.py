@@ -44,6 +44,8 @@ class ModelSpec:
     placeholder: bool
     revision: str | None = None
     extra_body: dict[str, Any] | None = None
+    # False where no provider accepts a named tool_choice: the call is then requested with "auto" after the nudge.
+    force_tool: bool = True
 
     def cost(self, input_tokens: int, output_tokens: int) -> float:
         return (input_tokens * self.price_in_per_mtok + output_tokens * self.price_out_per_mtok) / 1e6
@@ -66,6 +68,7 @@ def load_models(path: Path) -> dict[str, ModelSpec]:
             placeholder=bool(entry.get("placeholder", False)) or PLACEHOLDER in json.dumps(entry),
             revision=entry.get("revision"),
             extra_body=entry.get("extra_body"),
+            force_tool=bool(entry.get("force_tool", True)),
         )
     return specs
 
