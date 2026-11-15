@@ -457,14 +457,14 @@ def reporting_table(results: dict[str, Any], e: Path) -> str:
 
     rows = [
         ("$\\beta$, model", [pt(results[m]["update_weights"]["relevant"]["beta"]["point"]) for m in cols]),
-        ("$\\beta$, model, replies off the grid", [pt(offgrid[m]["off_grid"]["beta"][0]) for m in cols]),
-        ("$\\beta$, Bayes reported on the grid", [pt(rounded[m]["beta"]["point"]) for m in cols]),
+        ("$\\beta$, model, off-grid replies", [pt(offgrid[m]["off_grid"]["beta"][0]) for m in cols]),
+        ("$\\beta$, Bayes on the grid", [pt(rounded[m]["beta"]["point"]) for m in cols]),
         (
             "$\\beta$, Bayes from a noisy prior ($\\sigma = 1$)",
             [pt(noisy[m]["noisy_beta"]["1.0"]["beta"]) for m in cols],
         ),
         ("Regret, model", [pt(results[m]["primary"]["relevant"]["regret"]["point"]) for m in cols]),
-        ("Regret, Bayes reported on the grid", [pt(rounded[m]["regret"]["point"]) for m in cols]),
+        ("Regret, Bayes on the grid", [pt(rounded[m]["regret"]["point"]) for m in cols]),
         ("Contradiction $d$, model", [pt(results[m]["tests"]["H-Kumaran"]["point"], True) for m in cols]),
         ("Contradiction $d$, Bayes on the grid", [pt(rounded[m]["h_kumaran_statistic"]["point"], True) for m in cols]),
     ]
