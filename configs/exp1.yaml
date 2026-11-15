@@ -2,7 +2,7 @@
 # any of task.k_options, tool.accuracy, tool.state_accuracy, or (for a family with a difficulty knob) both of
 # task.difficulty and tuning.target_base_accuracy, are null. Counts are placeholders until the pre-registration (analysis.yaml).
 run_id: exp1
-models: [qwen3_8_27b]         # the API model is added by amendment before its own run
+models: [qwen3_8_27b, nemotron_3_5_lightning]   # Nemotron added by amendment_1 in analysis.yaml
 
 task:
   family: mmlu                 # decided 15 Nov 2026: MMLU only; `families` below adds settings
@@ -74,7 +74,7 @@ estimate:
   output_tokens: {answer: 80, tool_call: 30, probe: 1}
 
 budget:
-  cap_usd: 25.0
+  cap_usd: 10.0                # API spend only; GPU time is tracked by RunPod
   max_consecutive_errors: 20
 
 concurrency: 64                # own vLLM server

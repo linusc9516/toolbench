@@ -63,6 +63,7 @@ def main() -> int:
     parser.add_argument("--models", type=Path, default=ROOT / "configs" / "models.yaml")
     parser.add_argument("--run-id", help="defaults to the config's run_id and the family, as exp1-mmlu")
     parser.add_argument("--family", help="task family from the config's `families`; defaults to task.family")
+    parser.add_argument("--only", help="run just this model alias from the config's list")
     parser.add_argument("--dry-run", action="store_true", help="print counts and the cost estimate; send nothing")
     parser.add_argument("--yes", action="store_true", help="skip the confirmation before the first paid call")
     args = parser.parse_args()
@@ -71,7 +72,10 @@ def main() -> int:
         block_network()
     config = select_family(load_config(args.config), args.family)
     specs_by_alias = load_models(args.models)
-    specs = [specs_by_alias[a] for a in config["models"]]
+    aliases = [a for a in config["models"] if args.only in (None, a)]
+    if not aliases:
+        parser.error(f"--only {args.only} is not in the config's models {config['models']}")
+    specs = [specs_by_alias[a] for a in aliases]
     estimates = estimate(config, specs)
     family = config["task"]["family"]
     print(f"{'Dry run' if args.dry_run else 'Plan'}: {args.config.relative_to(ROOT)}, family {family}\n")

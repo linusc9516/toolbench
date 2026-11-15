@@ -44,6 +44,7 @@ hypotheses:
     model: "Qwen/Qwen3.8-27B at revision 37561816, thinking off (chat_template_kwargs enable_thinking false), served by vLLM"
     tool_accuracy: "a = 0.8, set close to the model's measured base accuracy b = 0.83 [0.81, 0.85] (1,500 public MMLU items, greedy, turn 1 only, drawn apart from the trial items)"
     sizes: "150 trials per cell, 900 in all; screening pool 6000 items, 5 runs each at temperature 0.7"
+    amendment_1: "15 Nov 2026, before any Experiment 1 trial result was read: a second model, nvidia/nemotron-3.5-lightning (NVIDIA Nemotron-3.5-Lightning-30B-A3B), called through OpenRouter pinned to the CoreWeave provider (bf16 weights, logprobs returned; fallbacks off, require_parameters on), reasoning off. a = 0.8, close to its measured b = 0.780 [0.758, 0.800] (1,500 public MMLU items, greedy, turn 1 only, 0% unparsed). Everything else is as declared for Qwen3.8-27B: items, sizes, cells, format policy, tests and exclusions. Each model is analysed and Holm-adjusted on its own; no test pools the two models. Experiment 2 applies to it too. OpenRouter does not expose a weights revision: the provider is pinned instead, and this is reported as a limitation."
     tests: "H-Kumaran: lower bound of the 95% interval of the true-rate-weighted signed deviation over the contradiction cells (right_wrong, wrong_correct) > 0. H-Zhao: upper bound < 0 in the contradiction cells within the [0.9, 1] prior bin. H-prior: the deviation in the [0, 0.75) bin minus the [0.9, 1] bin has a lower bound > 0. Holm-adjusted across the family."
     H-Kumaran: "Over-update on contradiction: signed deviation > 0 in the contradiction cells."
     H-Zhao: "Under-update when the prior is strong: signed deviation < 0 in the contradiction cells at high prior confidence."
@@ -133,8 +134,8 @@ exclusions:
 models:
   experiment_4: [Qwen/Qwen3-4B-Instruct-2507]
   experiments_1_2_open_weight: Qwen/Qwen3.8-27B   # revision 37561816, thinking off
-  experiments_1_2_api: null
+  experiments_1_2_api: nvidia/nemotron-3.5-lightning   # OpenRouter, CoreWeave; amendment_1
 budget_usd:
-  api: null
+  api: {soft: 5, hard: 10}       # OpenRouter; Experiment 1 for Nemotron estimated at about $1.30
   runpod_experiment_4: {soft: 30, hard: 75}   # 4x A40 Secure Cloud, CA-MTL-1; fallback 1x A40, then H100 SXM 80 GB
   runpod_experiment_1: {soft: 15, hard: 30}   # 4x A40 (tensor parallel), fallback 2x A40; never an H100 without the user's explicit permission
