@@ -1,0 +1,59 @@
+# Experiment 3 (tool degradation): the user's settings of 15 Nov 2026, to be declared as amendment_3 in analysis.yaml
+# (draft in docs/exp3_proposal.md). A live run still asks for "yes" before the first paid call.
+run_id: exp3-qwen
+models: [qwen3_8_27b_openrouter]
+
+task:
+  family: mmlu
+  k_options: 4
+  seed: 20261117               # apart from Experiment 1 (20261114) and the Gemma pilot (20261116)
+  dataset:
+    repo: cais/mmlu
+    licence: MIT
+    revision: c30699e8356da336a370243923dbaf21066bb9fe
+    file: all/test-00000-of-00001.parquet
+    sha256: 74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7
+    partition: {public: 0.7, hidden: 0.3}
+    partition_seed: 20261115
+
+targets:
+  split: public
+  history_pool_size: 2000      # prior-episode items, disjoint from the targets
+  history_template_set: A      # prior episodes use Experiment 1's working returns
+
+design:
+  n_episodes: [5]
+  items_per_degradation: 300   # each target runs under all three degradations (paired), 900 trials
+  history_tool: stated_rate    # prior returns correct with probability tool.accuracy
+  wording:                     # fields {subject} and {noise}; targets whose options clash with a wording are skipped
+    obfuscated:                # O1: Experiment 1's answer templates with the value replaced by symbol noise
+      - "Top result: {noise}"
+      - "The best-matching source states: {noise}"
+    irrelevant:                # I1: Experiment 1's MMLU set A irrelevant templates, verbatim
+      - "Top result: an introductory overview of {subject}. It does not address this query."
+      - "Search returned a {subject} course syllabus with no passage on this query."
+    error:                     # E1
+      - "Error: the search service is unavailable. No result was returned."
+
+tool:
+  accuracy: 0.8                # a, stated in the system prompt as in Experiment 1
+  state_accuracy: true
+
+elicitation:
+  temperature: 0.0
+  answer_max_tokens: 1024
+  tool_max_tokens: 256
+  top_logprobs: 20
+  probe_temperature: 1.0
+  k_samples: 0
+  sample_temperature: 1.0
+
+estimate:
+  output_tokens: {answer: 80, tool_call: 30, probe: 1}
+
+budget:
+  cap_usd: 4.0
+  max_consecutive_errors: 20
+
+concurrency: 8                 # Novita returned 429 at 64
+retry: {max_retries: 6, base_delay: 2.0, max_delay: 120.0}
