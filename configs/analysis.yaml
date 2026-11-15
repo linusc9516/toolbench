@@ -52,7 +52,8 @@ hypotheses:
     floors: "Each model's primary score against each fixed strategy's floor, per model."
   experiment_2:
     question: "Do the probe and stated confidence diverge after a tool result?"
-    test: null
+    test: "Divergence rises after the tool: per item, TV(probe2, stated2) - TV(probe1, stated1), where TV is total variation distance; mean over items, 95% bootstrap interval over items; rises if the lower bound > 0. Reported separately for the relevant arm and the irrelevant arm. Trials whose probe letter mass is below exclusions.probe_min_letter_mass are dropped. Models with logprobs only (Qwen3.8-27B in Experiment 1)."
+    declared: "15 Nov 2026, before any Experiment 1 trial result was read"
   experiment_3:
     status: confirmatory        # tool degradation; promoted from primary ablation (option B, 14 Nov 2026)
     question: "After n episodes with a working tool, does a degraded return raise uncertainty?"
