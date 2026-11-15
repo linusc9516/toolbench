@@ -1,5 +1,7 @@
 # Experiment 3 (tool degradation): decided settings, the broken-vs-intact test, cost, smoke test and draft amendment_3
 
+**Status (15 Nov 2026, about 23:00 SGT).** Superseded by the committed pre-registration: amendment_3 (`f907b81`, Nemotron) and amendment_4 (`4cc4f48`, DeepSeek-V4-Pro and Qwen3.8-27B through OpenRouter) fixed these settings and the broken-versus-intact test. All three runs are done: 891, 900 and 900 trials. No broken return made any model less sure than an intact one; an obfuscated return made Nemotron and DeepSeek more sure. Outputs are in `results/exp3/`. This document is kept as the design record; the declared text in `configs/analysis.yaml` governs where they differ.
+
 Written 15 Nov 2026 on branch `exp3-setup`, from offline work only: no model has been called for Experiment 3. The settings below are the user's decisions of 15 Nov 2026. The amendment text at the end is a draft: `configs/analysis.yaml` is unchanged until the user commits it.
 
 ## Status
