@@ -19,7 +19,12 @@ runs = {
     "nemotron_3_5_lightning": f"{A}/exp1-mmlu/nemotron_3_5_lightning",
     "deepseek_v4_pro": "logs/exp1-deepseek-mmlu/deepseek_v4_pro",
 }
-on = lambda d: all(abs(x * 20 - round(x * 20)) < 1e-6 for x in d)
+
+
+def on(d):
+    return all(abs(x * 20 - round(x * 20)) < 1e-6 for x in d)
+
+
 out = {}
 for m, d in runs.items():
     rows, _ = read_rows(Path(d) / "trials.jsonl")
