@@ -55,7 +55,7 @@ def main() -> int:
     specs = [specs_by_alias[a] for a in aliases]
     blockers += [f"model {s.alias} is a placeholder" for s in specs if s.placeholder]
 
-    print(f"{'Dry run' if args.dry_run else 'Plan'}: {args.config.relative_to(ROOT)}\n")
+    print(f"{'Dry run' if args.dry_run else 'Plan'}: {args.config.resolve().relative_to(ROOT)}\n")
     if not (aliases and n_values and items and accuracy):
         print("Nothing to price: models, n_episodes, items_per_degradation and tool.accuracy are needed")
         print("(from the config, or --model, --n-episodes, --items and --accuracy on a dry run).")

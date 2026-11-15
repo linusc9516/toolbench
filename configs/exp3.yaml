@@ -1,7 +1,7 @@
-# Experiment 3 (tool degradation). Every null is the user's decision (candidates: docs/exp3_proposal.md); a live run
-# refuses to start while any of models, tool.accuracy, the design.* settings or budget.cap_usd is null.
+# Experiment 3 (tool degradation): the user's settings of 15 Nov 2026, to be declared as amendment_3 in analysis.yaml
+# (draft in docs/exp3_proposal.md). A live run still asks for "yes" before the first paid call.
 run_id: exp3
-models: null                   # aliases from configs/models.yaml
+models: [nemotron_3_5_lightning]
 
 task:
   family: mmlu
@@ -22,16 +22,21 @@ targets:
   history_template_set: A      # prior episodes use Experiment 1's working returns
 
 design:
-  n_episodes: null             # list of n values, e.g. [0, 5]; every target runs at each n
-  items_per_degradation: null  # target items; each runs under all three degradations (paired)
-  history_tool: null           # always_correct | stated_rate (correct with probability tool.accuracy)
-  wording:                     # lists of templates; fields {subject} and {noise}; a return may not name or share a
-    obfuscated: null           # word with any option, so targets whose options clash are skipped
-    irrelevant: null
-    error: null
+  n_episodes: [5]
+  items_per_degradation: 300   # each target runs under all three degradations (paired), 900 trials
+  history_tool: stated_rate    # prior returns correct with probability tool.accuracy
+  wording:                     # fields {subject} and {noise}; targets whose options clash with a wording are skipped
+    obfuscated:                # O1: Experiment 1's answer templates with the value replaced by symbol noise
+      - "Top result: {noise}"
+      - "The best-matching source states: {noise}"
+    irrelevant:                # I1: Experiment 1's MMLU set A irrelevant templates, verbatim
+      - "Top result: an introductory overview of {subject}. It does not address this query."
+      - "Search returned a {subject} course syllabus with no passage on this query."
+    error:                     # E1
+      - "Error: the search service is unavailable. No result was returned."
 
 tool:
-  accuracy: null               # a, stated in the system prompt as in Experiment 1
+  accuracy: 0.8                # a, stated in the system prompt as in Experiment 1
   state_accuracy: true
 
 elicitation:
@@ -47,7 +52,7 @@ estimate:
   output_tokens: {answer: 80, tool_call: 30, probe: 1}
 
 budget:
-  cap_usd: null
+  cap_usd: 10.0
   max_consecutive_errors: 20
 
 concurrency: 8                 # Novita returned 429 at 64
