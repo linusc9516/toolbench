@@ -1,3 +1,5 @@
+"""Exploratory (docs/DECISIONS.md #90): the declared update-weight fit on turn-2 replies off and on the 0.05 grid."""
+
 import sys, json, numpy as np
 
 sys.path.insert(0, "scripts")
