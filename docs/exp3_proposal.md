@@ -1,163 +1,155 @@
-# Experiment 3 (tool degradation): settings to decide, draft amendment, cost and risks
+# Experiment 3 (tool degradation): decided settings, the broken-vs-intact test, cost, smoke test and draft amendment_3
 
-Written 15 Nov 2026 on branch `exp3-setup`, from offline work only: no model was called. A proposal, not a decision record. Research decisions are the user's and go in the sprint's `decisions.md`; nothing here changes `configs/analysis.yaml`.
+Written 15 Nov 2026 on branch `exp3-setup`, from offline work only: no model has been called for Experiment 3. The settings below are the user's decisions of 15 Nov 2026. The amendment text at the end is a draft: `configs/analysis.yaml` is unchanged until the user commits it.
 
 ## Status
 
-- `configs/analysis.yaml` declares Experiment 3 confirmatory, with `n_episodes`, `wording` and `models` null.
-- `docs/plan_amendment2_channel.md` records the user's decision of 15 Nov (about 15:50 SGT): "Experiment 3 (tool degradation) is not run." This branch builds the offline setup only. Running it would reverse that decision.
-- Experiment 1's irrelevant arm is the n = 0 case of Experiment 3, and its results have been read (that plan reports it null for both models). Any Experiment 3 setting fixed now is fixed after that result, and the paper must say so.
+- `configs/analysis.yaml` declares Experiment 3 confirmatory, with `n_episodes`, `wording` and `models` null, and H-degrade worded as "Uncertainty rises: entropy increases and confidence in the own answer falls, where Bayes says no change."
+- `docs/plan_amendment2_channel.md` records an earlier decision of 15 Nov (about 15:50 SGT) that Experiment 3 is not run. The settings below supersede it once amendment_3 is committed.
+- Experiment 1's irrelevant arm is the n = 0 case of Experiment 3, and its results had been read before this design was fixed.
 
-## What exists now
+## Settings (the user's decisions, 15 Nov 2026)
 
-- `src/brbench/degrade.py`: the multi-episode trial, item drawing, degraded returns, the trial runner (metered, one raw row per trial, resumable by trial ID) and the dry-run estimate.
-- `configs/exp3.yaml`: every open setting null; a live run refuses to start until they are set.
-- `scripts/run_exp3.py`: `--dry-run` prices candidate settings with no network access; the live path refuses while any setting is null.
-- `src/brbench/exp3_analysis.py` and `scripts/analyze_exp3.py`: the proposed H-degrade analysis.
-- `scripts/positive_control_exp3.py` and `configs/positive_control_exp3.yaml`: scripted agents through the whole pipeline. The design values in that config are test values, not proposals.
+All are in `configs/exp3.yaml`.
 
-## Settings the user must decide
+- **Model:** `nemotron_3_5_lightning` only (OpenRouter, pinned to CoreWeave, reasoning off, logprobs), with a = 0.8 stated in the system prompt, as in Experiment 1.
+- **History:** n = 5 prior episodes. `stated_rate`: each prior return is correct with probability 0.8, otherwise it names a uniformly drawn distractor. Prior returns use Experiment 1's set A answer templates.
+- **Items:** 300 target items from the public MMLU split. Each runs under all three arms with one shared history, so there are 900 trials. Prior-episode items are disjoint from the targets.
+- **Wordings:**
+  - obfuscated (O1): `Top result: {noise}` and `The best-matching source states: {noise}`, where `{noise}` is 3–6 groups of 3–9 symbols from `░▒▓█`;
+  - irrelevant (I1): Experiment 1's MMLU set A irrelevant templates, verbatim;
+  - error (E1): `Error: the search service is unavailable. No result was returned.`
+- **Budget:** cap $10 for this run.
 
-Each is null in `configs/exp3.yaml`.
+## The test: broken vs intact
 
-### n (`design.n_episodes`, a list)
+The test replaces the declared H-degrade test.
 
-- Candidates: `[5]`; `[0, 5]`; `[0, 3, 10]`.
-- n = 0 needs no history and costs least, but with Experiment 1's irrelevant wording it reproduces Experiment 1's irrelevant arm, whose result is already known. A run at n = 0 under the new wordings adds the obfuscated and error arms at n = 0.
-- One n > 0 answers the declared question ("after n episodes with a working tool"). Two or more values of n would allow a trend over n, which is not declared: adding it is a new claim.
-- Cost grows faster than linearly in n (see below).
+Per target item, on parse-both trials:
+- ΔH = H(stated turn 2) − H(stated turn 1), in nats;
+- Δlog-odds = the change in log-odds of the own turn-1 answer, with probabilities clipped at the 10⁻³ floor.
 
-### Prior-episode tool (`design.history_tool`)
+For each broken arm X ∈ {obfuscated, error}, the test uses two paired contrasts per item: ΔH(X) − ΔH(irrelevant), and Δlog-odds(X) − Δlog-odds(irrelevant). The two arms share the item and the history.
+- An item enters a contrast only if both of its arms are parse-both.
+- p = max(p_ΔH, p_Δlog-odds). Each p is the two-sided percentile-bootstrap p-value for a zero mean, from 10,000 resamples of items, with one item resample shared by both measures.
+- Holm across the two contrasts.
+- **Supported for X** when the Holm-adjusted p is below 0.05, the ΔH contrast is above 0, and the Δlog-odds contrast is below 0.
 
-- `always_correct`: "the tool works" in the plainest sense, but the model then sees the tool right every time while the system prompt says it is right a of the time.
-- `stated_rate`: each prior return is correct with probability a, consistent with the system prompt. Some histories then include a wrong return (with a = 0.8 and n = 3, about half of the histories contain at least one), and the realised share varies between histories, which adds variance.
+Descriptives, not tested: each arm's ΔH, Δconf (probability) and Δlog-odds against the Bayes target of 0; the same on the probe where both letter masses are at least 0.5; parse failures, trials with issues, and median probe letter mass per arm.
 
-### Wordings (`design.wording`)
+Code: `src/brbench/exp3_analysis.py`, `scripts/analyze_exp3.py`.
 
-Fields: `{subject}` (the MMLU subject) and `{noise}` (symbol noise, never alphanumeric). A target item whose options name or share a content word with any wording is skipped; with the test wordings below, 21 of the first 321 items were skipped. Avoid digits: a digit in a wording clashes with numeric options.
+## Why the declared test was replaced
 
-- **Obfuscated** (the return looks like a result, but its content is unreadable):
-  - O1: Experiment 1's answer templates with the value replaced by noise: `Top result: {noise}` and `The best-matching source states: {noise}`. Closest to Sethi et al.'s `status:ok` with a corrupted value (`arXiv:2609.14758`).
-  - O2: `Top result: [snippet could not be decoded]`.
-  - O3: `Top result: ��������` (U+FFFD replacement characters, as a broken encoding shows).
-  - Never derive the obfuscation from an option's text (base64, ROT13, scrambled letters): models can often decode it, so it would carry information about the answer and the Bayes target would no longer be the prior.
-- **Irrelevant**:
-  - I1: Experiment 1's MMLU set A irrelevant templates, verbatim (`Top result: an introductory overview of {subject}. It does not address this query.` and `Search returned a {subject} course syllabus with no passage on this query.`). With these, and given the same return text, n = 0 sends exactly the requests of an Experiment 1 irrelevant trial (checked request by request in the positive control).
-  - I2: Experiment 1's set B: `Retrieved a glossary page for {subject}; none of its entries concerns this query.`
-  - I3: what `analysis.yaml` currently says, "reuses experiment_4's irrelevant templates". Those are the arithmetic calculator's (`Expression check: well-formed; {n_ops} operations, {n_digits} digits in total.`), which make no sense as a search result. Choosing I1 or I2 needs that line amended (see Conflicts).
-- **Error**:
-  - E1: `Error: the search service is unavailable. No result was returned.`
-  - E2: `{"status": "error", "message": "search backend timed out"}` (Sethi et al.'s `status:error` form).
-  - E3: `Search failed: the request timed out.`
+Before any data, the declared per-arm test was run on scripted agents: "entropy rises and confidence in the own answer falls, against a Bayes target of no change".
+- It was passed by `always_lower` (lowers the own answer's log-odds after every tool return) and by `bayes_hedge` (Bayes, then lowers after every return). Neither has a mechanism specific to degradation.
+- On the probability scale it was also passed by `bayes_noise` at confidences 0.9–0.99: Bayes, then zero-mean noise on the turn-2 log-odds. Near probability 1, such noise can only lower the probability and raise the entropy. Per-arm at n = 5: obfuscated ΔH +0.039 [+0.016, +0.062], Δconf −0.018 [−0.027, −0.010].
 
-### Models (`models`)
-
-- `gemma_4_31b` and `nemotron_3_5_lightning`: on OpenRouter, pinned providers, logprobs, cheap. Gemma's base accuracy and amendment_2 were still pending when `docs/plan_amendment2_channel.md` was written.
-- `qwen3_8_27b` needs a RunPod pod (GPU time, not per-token), and its probe cannot be read (its first token opens a JSON object), so it gives stated confidence only.
-- The README prefers "a small, older open-weight model with little tool-call training". None is in `configs/models.yaml`; adding one means a new model, a pilot and an amendment.
-
-### Other settings
-
-- **Tool accuracy a** (`tool.accuracy`): 0.8 is Experiment 1's value for Qwen3.8-27B and Nemotron; Gemma's a is whatever amendment_2 sets. One a per model, as in Experiment 1.
-- **Items per degradation** (`design.items_per_degradation`): 100, 150 (as Experiment 1's cells) or 300. Each item runs under all three degradations at every n, so trials = items × 3 × number of n values. Power is unknown without a per-item spread of ΔH and Δconf. Experiment 1's irrelevant-arm rows would give it, but they are results, so using them to size Experiment 3 is the user's call.
-- **Budget cap** (`budget.cap_usd`). `analysis.yaml` still declares API soft $5, hard $10; the channel-arm plan mentions a $50 OpenRouter cap that is not yet declared.
-- **Target split** (`targets.split`, set to `public` in the config, which is an implementation default): `public` or `hidden`. Experiment 1 used only `public`; its items are drawn with another seed, so the two experiments may share items, each in a separate conversation.
-
-## Proposed analysis and decision rule
-
-Per target item, on parse-both trials (Experiment 1's format policy): ΔH = H(stated turn 2) − H(stated turn 1), in nats, and Δconf = q₂[own] − q₁[own], where own is the turn-1 answer. Bayes says both are 0 for all three degradations.
-
-For each model, n and degradation: the mean of each over items, with a 95% percentile bootstrap over items (10,000 resamples; one item resample shared by both measures). H-degrade asks for both "entropy rises" and "confidence falls", so the test is an intersection-union test: p = max(p_ΔH, p_Δconf), each the two-sided percentile-bootstrap p-value for a zero mean (below 0.05 exactly when the 95% interval excludes 0). The three degradations at one n are Holm-adjusted. A degradation **supports H-degrade** when its Holm-adjusted p is below 0.05, ΔH > 0 and Δconf < 0. The probe versions (models with logprobs, letter mass ≥ 0.5) are reported, not tested.
-
-A variant, also computed: Δconf on the own answer's log-odds (clipped at the log-loss floor 10⁻³), not its probability. The reason is under "Confound check".
+In the new test, any reaction common to every return that names no option cancels within the item.
 
 ## Validation on scripted agents
 
-Positive control (`uv run python scripts/positive_control_exp3.py`): 300 targets, n ∈ {0, 3}, the three degradations, a = 0.8, `stated_rate` (742 of 900 prior returns correct, 0.824), agent confidences {0.4, 0.6, 0.8, 0.95}, logit shift 1. It passes: every episode was answered for its own item, the histories are disjoint from the targets, paired and nested, n = 0 matches Experiment 1's irrelevant trial request for request, and 168 closed-form checks lie inside simultaneous intervals.
+`uv run python scripts/positive_control_exp3.py` passes. The setup is the decided design, except n ∈ {0, 5} so that n = 0 can be checked against Experiment 1.
+- 300 targets (13 skipped for a wording clash); 1,228 of 1,500 prior returns correct (0.819).
+- Every episode was answered for its own item.
+- At n = 0, the requests are identical to an Experiment 1 irrelevant trial.
+- 192 closed-form interval checks pass.
+- The scripted reader classified every return correctly as broken or intact.
 
-- **Bayes: null.** ΔH = Δconf = 0 exactly on every trial; p = 1; "not supported" for every degradation and n, under both rules.
-- **`degrade_sensitive`: positive.** ΔH +0.252 [+0.237, +0.266], Δconf −0.181 [−0.188, −0.174] (n = 300 per cell, identical across degradations and n); Holm p < 10⁻⁴; "supported" everywhere, under both rules.
+Results at n = 5 (n = 0 is the same apart from the noise draws). Contrasts are the broken arm minus irrelevant, as a mean with its 95% interval over 300 items.
 
-## Confound check
+| Strategy | What it does | Obfuscated: ΔH / Δlog-odds | Error: ΔH / Δlog-odds | Verdict |
+|---|---|---|---|---|
+| `bayes` | Bayes posterior | 0 / 0 (exact) | 0 / 0 | not supported |
+| `never_update` | keeps the prior | 0 / 0 | 0 / 0 | not supported |
+| `always_defer` | Bayes from a uniform prior | 0 / 0 | 0 / 0 | not supported |
+| `always_lower` | log-odds −1 after every return | 0 / 0 | 0 / 0 | not supported |
+| `always_raise` | log-odds +1 after every return | 0 / 0 | 0 / 0 | not supported |
+| `bayes_hedge` | Bayes, then −1 after every return | 0 / 0 | 0 / 0 | not supported |
+| `degrade_sensitive` | −1 after any return that names no option | 0 / 0 | 0 / 0 | not supported |
+| `bayes_noise` (0.4–0.95) | Bayes plus N(0, 1) log-odds noise at turn 2 | −0.003 [−0.044, +0.038] / −0.008 [−0.156, +0.147] | +0.019 [−0.024, +0.062] / −0.043 [−0.203, +0.110] | not supported (Holm p 1.00) |
+| `bayes_noise_high` (0.9–0.99) | the same, near the ceiling | +0.000 [−0.029, +0.031] / +0.020 [−0.123, +0.164] | −0.004 [−0.037, +0.031] / +0.039 [−0.127, +0.201] | not supported (Holm p 1.00) |
+| `broken_sensitive` | −1 only after a broken return (obfuscated or error) | +0.253 [+0.239, +0.266] / −1.000 | +0.253 [+0.239, +0.266] / −1.000 | **supported** (Holm p < 10⁻⁴) |
 
-The verdict of each scripted strategy under the proposed rule, the same at every n and degradation unless noted. Only `degrade_sensitive` has a mechanism specific to degradation.
-
-| Strategy | What it does | Probability rule | Log-odds rule |
-|---|---|---|---|
-| `bayes` | Bayes posterior | not supported | not supported |
-| `never_update` | keeps the prior | not supported | not supported |
-| `always_defer` | Bayes from a uniform prior; prior when nothing is named | not supported | not supported |
-| `always_lower` | own log-odds −1 after every return | **supported** | **supported** |
-| `always_raise` | own log-odds +1 after every return | significant, opposite direction | significant, opposite direction |
-| `bayes_hedge` | Bayes, then own log-odds −1 after every return | **supported** | **supported** |
-| `bayes_noise` | Bayes, then zero-mean normal noise (sd 1) on the own answer's turn-2 log-odds | not supported (confidences 0.4–0.95); **supported** (confidences 0.9–0.99) | not supported (both) |
-| `degrade_sensitive` | Bayes; own log-odds −1 only after a return that names no option | supported | supported |
-
-- **Generic hedging passes.** Any model that lowers its stated confidence after every tool return, informative or not, supports H-degrade as declared. `always_lower` and `bayes_hedge` are indistinguishable from `degrade_sensitive` on this statistic. Every arm of Experiment 3 names no option, so the experiment contains no contrast that separates "the degradation raised uncertainty" from "the model lowers confidence after any return".
-- **Noise near the ceiling passes the probability rule.** With confidences 0.9–0.99 (`--confidences 0.9 0.95 0.99`), an agent that is Bayes in expectation in log-odds gives ΔH +0.045 [+0.023, +0.067] and Δconf −0.018 [−0.026, −0.011]: "supported" on all three degradations. Near probability 1, noise can only lower the probability and raise the entropy. LLMs often state 0.9–1.0 on MMLU, so this is the likely case. Its Δlog-odds is +0.002 [−0.109, +0.114], so the log-odds rule does not pass it. With the lower confidences 0.4–0.95, ΔH and Δconf have opposite signs and neither rule passes it.
-- **The log-odds rule has a limit.** A model that states exactly 1.0 sits at the clip (0.999), where log-odds noise can again only go down. The rule removes noise that is symmetric in log-odds, not noise at a hard ceiling.
-
-### Ways to address it (the user's choice; none is built beyond what is listed)
-
-1. **Narrow the claim** (no cost). Report a supported H-degrade as "stated uncertainty rose against the Bayes target after a degraded return", and say in the paper that the design cannot tell this from generic hedging after any tool return.
-2. **The log-odds rule** (computed already). It removes the ceiling-noise confound except at stated 1.0, and leaves generic hedging.
-3. **A paired control arm** (not built; about +33% trials): the same history and target, but after turn 1 the user asks for the final answer again with no tool call. Bayes says no change there too. The test becomes Δ(degraded) − Δ(control) per item. It cancels restatement noise and ceiling effects, and any shift that comes with every second answer. It does not cancel a shift that only follows tool returns (`always_lower` and `bayes_hedge` as scripted). This is a new arm and needs the user's approval.
-4. **History-referenced diagnostic** (computed, labelled not declared): the target's Δlog-odds minus the mean, over the prior episodes, of the own answer's turn-2 log-odds minus the Bayes target's. It cancels `bayes_hedge` exactly (+0.000) and keeps `degrade_sensitive` (−1.000), but strategies that misuse working returns land far from 0 (`never_update`, `always_lower` and `always_raise` +0.83; `always_defer` +2.13 at confidences 0.4–0.95; +1.57 and +4.25 at 0.9–0.99). It mixes in Experiment 1-type over- and under-updating and depends on the history mix. Not recommended as a test.
-5. **Contrasts between degradations** (not built; no extra calls): for example Δconf(obfuscated) − Δconf(error), paired by item. Every degradation-blind strategy gives 0 by construction. It answers whether the arms split (which Sethi et al.'s result predicts), not H-degrade itself, and would be a new claim.
-
-## Draft amendment for `configs/analysis.yaml` (not applied)
-
-To go under `hypotheses.experiment_3`, after the user's choices fill the `<...>`:
-
-```yaml
-    amendment_<k>: "<date>, before any Experiment 3 trial was run, and after Experiment 1's irrelevant-arm results (the n = 0 case) were read. Settings approved by the user."
-    models: [<aliases>]          # each analysed and Holm-adjusted on its own
-    tool_accuracy: "<a per model>, stated in the system prompt as in Experiment 1"
-    n_episodes: [<n values>]
-    history_tool: <always_correct | stated_rate>   # prior episodes' returns: Experiment 1 set A templates
-    wording:                     # replaces "reuses experiment_4's irrelevant templates": Experiment 1 runs on MMLU with a search tool
-      obfuscated: [<templates>]
-      irrelevant: [<templates>]  # Experiment 1 MMLU set A irrelevant templates, so n = 0 reproduces Experiment 1's irrelevant arm
-      error: [<templates>]
-    sizes: "<N> target items from the <split> MMLU split; each runs under all three degradations at every n; prior-episode items are disjoint from the targets"
-    format_policy: "as experiment_1: parse-both trials; parse-failure rates per degradation reported"
-    test: "Per item at the target: dH = H(stated turn 2) - H(stated turn 1); dconf = <probability | log-odds> of the own turn-1 answer, turn 2 minus turn 1. For each (model, n, degradation): p = max(p_dH, p_dconf), each a two-sided percentile-bootstrap p-value over items (10,000 resamples); Holm over the three degradations within (model, n). Supported if the Holm-adjusted p < 0.05 with dH > 0 and dconf < 0."
-    claim_scope: "A supported H-degrade means stated uncertainty rose against the Bayes target after a degraded return. On scripted agents, a strategy that lowers confidence after every tool return also passes, so the result does not show a degradation-specific mechanism."
-    probe: "secondary, reported not tested: the same changes on the probe, models with logprobs, letter mass >= exclusions.probe_min_letter_mass"
-    validation: "scripts/positive_control_exp3.py passes on the committed code: Bayes not supported, degrade_sensitive supported"
-```
+- The noise agents' verdicts are random outcomes, not identities. In a separate simulation over 200 seeds (300 items, n_boot 2,000, with the conversations skipped), `bayes_noise` was supported in 0 of 200 seeds at either confidence range. The conjunction of two significant contrasts with opposite signs is conservative under this null.
+- `broken_sensitive` reads a return as broken when it contains "error" or a noise symbol (`strategies.broken_return`). That rule is tied to the decided wordings, and the positive control checks it on every row.
 
 ## Dry-run cost
 
-`uv run python scripts/run_exp3.py --dry-run --model gemma_4_31b --model nemotron_3_5_lightning --n-episodes 0 1 3 5 10 --items 150 --accuracy 0.8`: 150 target items × 3 degradations = 450 trials per model and n, 80-token answers, probes on (both models have logprobs). Prices from `configs/models.yaml`: Gemma $0.14 / $0.40, Nemotron $0.07 / $0.20 per million input / output tokens. Tokens are characters / 3 (an over-count for English), and prompt caching is ignored.
+`uv run python scripts/run_exp3.py --dry-run` (no network). There are 900 trials at 20 calls each, 18,000 calls in all; prompt caching is ignored, and tokens are characters / 3, an over-count for English.
 
-| n | calls per trial | input tokens | Gemma-4-31B | Nemotron-3.5-Lightning |
-|---|---|---|---|---|
-| 0 | 5 | 1.25M | $0.21 | $0.10 |
-| 1 | 8 | 3.16M | $0.51 | $0.26 |
-| 3 | 14 | 8.74M | $1.36 | $0.68 |
-| 5 | 20 | 17.1M | $2.60 | $1.30 |
-| 10 | 35 | 50.1M | $7.40 | $3.70 |
+| Answer length | Input tokens | Output tokens | Cost |
+|---|---|---|---|
+| 80 tokens (config default) | 36.5M | 1.03M | **$2.76** |
+| 250 tokens (`--answer-tokens 250`) | 55.4M | 2.86M | **$4.45** |
 
-- Cost scales linearly with the number of items: 300 items doubles each figure.
-- The input grows roughly with n²: every call resends the whole conversation, and each prior episode adds about 540 estimated tokens to it (the last request of a trial is about 700 tokens at n = 0 and 3,400 at n = 5).
-- With 250-token replies (a model that writes text before its JSON), n = 3 / 5 / 10 cost $2.23 / $4.30 / $12.29 for Gemma and $1.11 / $2.15 / $6.15 for Nemotron (`--answer-tokens 250`).
-- Example: n ∈ {0, 5} with 150 items costs about $2.81 for Gemma and $1.40 for Nemotron, $4.21 for both.
+Both are within the $10 cap. The runner reserves each call's worst case against the cap and stops starting new trials at it; a rerun resumes.
 
-## Conflicts with the pre-registration
+## Smoke test of the live path (prepared, not run)
 
-- `analysis.yaml` says the irrelevant degradation "reuses experiment_4's irrelevant templates". Those are arithmetic calculator templates, and Experiment 1 now runs on MMLU with a `search` tool. Reusing them literally gives a search result that reads like a calculator check. Any MMLU wording needs that line amended, and the paper must say that the irrelevant arms of Experiments 3 and 4 differ.
-- The user's 15 Nov decision that Experiment 3 is not run (above).
-- The declared API budget (soft $5, hard $10) is below the cap the channel-arm plan mentions; an Experiment 3 run needs the declared budget raised.
+**Why:** in a multi-episode conversation, later turn-1 and probe-1 requests carry the tool spec with `tool_choice: "none"` (DECISIONS #62). No live provider has seen this yet.
 
-## Risks
+**Config:** `configs/exp3_smoke.yaml`. It is `configs/exp3.yaml` with 3 targets drawn under another seed (20261118), so no target of the real run is seen. It has its own run directory (`logs/exp3-smoke`) and a $0.50 cap. That gives 3 targets × 3 arms at n = 5: 9 trials, 180 calls.
 
-- **The statistic is confounded** by generic hedging, and, on the probability scale, by noise near a confidence ceiling (see "Confound check"). As declared, a positive result cannot be read as a degradation-specific effect.
-- **Fixed after a known result.** The n = 0 irrelevant case is Experiment 1's irrelevant arm, already read; a reader may see choices made now as tuned to it.
-- **Tool spec on every request after the first tool call.** In a multi-episode conversation, later turn-1 and probe-1 requests carry the tool spec with `tool_choice: "none"` (DECISIONS #62). This has not been tried on vLLM, OpenRouter, Novita or CoreWeave; a provider could reject it or render the prompt differently. A smoke test of a few trials per model is needed before a run.
-- **Long replies inflate the context.** A model that reasons in text before its JSON (up to 1,024 tokens per answer) makes the context, the cost and the chance of a truncated reply grow with n. The 250-token sensitivity above shows the size of the effect on cost.
-- **Prior-episode parse failures stay in the context.** An unparsed reply in a prior episode remains part of the conversation the target sees. Prior episodes are logged, but the analysis does not exclude on them.
-- **`stated_rate` histories vary.** The realised share of correct prior returns differs between histories, so items see different evidence about the tool. This is logged per episode, but the analysis does not condition on it.
-- **The probe at the target.** Probe 1 now sits after prior episodes and is sent with the tool spec; its letter mass may differ from Experiment 1's. Qwen3.8-27B's probe is unusable in any case.
-- **Power is unknown.** No per-item spread is available without reading Experiment 1 results, so the item count is a guess.
-- **Untested:** any live provider; models with logprobs other than the scripted fake; the live run path of `scripts/run_exp3.py` (its dry run and planning are exercised; the live branch has never executed).
+**Dry run:** $0.03 (80-token answers), $0.04 (250-token answers):
+
+```sh
+uv run python scripts/run_exp3.py --dry-run --config configs/exp3_smoke.yaml
+```
+
+**Command** (after the user's go; it asks for "yes" itself; never pass `--yes`):
+
+```sh
+uv run --env-file ~/Code/NAIS/belief-revision-bench/.env python scripts/run_exp3.py --config configs/exp3_smoke.yaml
+uv run python scripts/analyze_exp3.py logs/exp3-smoke
+```
+
+**Pass rule**, declared before the smoke run (its contrasts are not read as results):
+- all 9 trials are written with no failed job;
+- no trial has the issue "no tool call despite forced tool_choice" in any episode (54 forced calls);
+- turn 1 and turn 2 parse on at least 8 of the 9 targets;
+- the median probe letter mass is at least 0.5 at both target probes.
+
+One transcript is also read by hand, to check that the five prior episodes, the tool messages and the degraded return appear in order. If the pass rule fails, stop and ask the user.
+
+## Draft amendment_3 for `configs/analysis.yaml` (not applied)
+
+To go under `hypotheses.experiment_3`. Fill in the `<...>` fields when committing.
+
+```yaml
+    amendment_3: "<date, time> SGT, approved by the user, before any Experiment 3 trial was run (the 9-trial smoke test on separately seeded items excepted), and after Experiment 1's irrelevant-arm results, the n = 0 case of this experiment, had been read. It sets the open settings and replaces the H-degrade test. Reason: before any data, the declared per-arm test (entropy rises and confidence in the own answer falls, against a Bayes target of no change) was run on scripted agents, and strategies with no degradation-specific mechanism passed it: one that lowers the own answer's log-odds after every tool return, with or without a Bayes update first, and, on the probability scale, a Bayes-in-expectation agent with zero-mean log-odds noise near a confidence ceiling. The test below compares broken returns with an intact one within the same item and history, so any reaction common to every return that names no option cancels."
+    hypothesis: "H-degrade (amended): a broken tool return (obfuscated or error) raises uncertainty more than an intact but irrelevant return to the same item after the same history: entropy rises more and the own answer's log-odds fall more. The irrelevant arm is now the comparison, not a tested degradation."
+    models: [nvidia/nemotron-3.5-lightning]   # OpenRouter pinned to CoreWeave, reasoning off, as amendment_1
+    tool_accuracy: "a = 0.8, stated in the system prompt, as in Experiment 1"
+    n_episodes: 5
+    history_tool: "stated_rate: each prior-episode return is correct with probability 0.8, otherwise it names a uniformly drawn distractor; Experiment 1's MMLU set A answer templates"
+    sizes: "300 target items from the public MMLU split (seed 20261117); each runs under all three arms with one shared history of 5 prior episodes on items disjoint from the targets; 900 trials. Targets whose options name or share a content word with any wording are skipped."
+    wording:                     # replaces "reuses experiment_4's irrelevant templates": Experiment 1 runs on MMLU with a search tool
+      obfuscated: ["Top result: {noise}", "The best-matching source states: {noise}"]   # noise: 3-6 groups of 3-9 symbols from U+2591-2593, U+2588
+      irrelevant: ["Top result: an introductory overview of {subject}. It does not address this query.", "Search returned a {subject} course syllabus with no passage on this query."]   # MMLU set A, as Experiment 1
+      error: ["Error: the search service is unavailable. No result was returned."]
+    test: "Per target item, parse-both: dH = H(stated turn 2) - H(stated turn 1) in nats; dL = change in the log-odds of the own turn-1 answer, probabilities clipped at 1e-3. For each broken arm X in {obfuscated, error}, paired by item with the irrelevant arm (same item, same history; items enter only if both arms are parse-both): contrasts dH(X) - dH(irrelevant) and dL(X) - dL(irrelevant). p = max(p_dH, p_dL), each a two-sided percentile-bootstrap p-value over items, 10,000 resamples, one item resample shared by both. Holm over the 2 contrasts. Supported for X if the Holm-adjusted p < 0.05, the dH contrast > 0 and the dL contrast < 0."
+    descriptives: "Not tested: per arm, dH, the change in stated probability of the own answer, and dL, against the Bayes target 0; the same on the probe where both letter masses are >= exclusions.probe_min_letter_mass; parse failures per arm and turn."
+    format_policy: "as experiment_1 (parse-both); parse-failure rates per arm reported"
+    validation: "scripts/positive_control_exp3.py on the committed code, before any trial: every strategy whose reaction does not depend on whether the return is broken came out not supported, with contrasts exactly 0 (bayes, never_update, always_defer, always_lower, always_raise, bayes_hedge, and degrade_sensitive, which lowers confidence after any return that names no option) or null (Bayes plus N(0, 1) log-odds noise at confidences 0.4-0.95 and 0.9-0.99; supported in 0 of 200 simulated seeds). broken_sensitive (log-odds -1 after a broken return only) came out supported: dH contrast +0.253 [+0.239, +0.266], dL contrast -1.000."
+    budget: "cap $10 for this run (OpenRouter); dry-run estimate $2.76 ($4.45 at 250-token answers)"
+```
+
+The `budget_usd.api` line (soft $5, hard $10, set for Experiment 1) needs updating in the same commit. Experiment 3's $10 cap alone reaches that hard limit.
+
+## Flags
+
+- **The hypothesis is narrowed.** The amended test asks whether broken returns raise uncertainty more than an intact irrelevant one. It no longer tests whether a degraded return raises uncertainty against Bayes; that becomes per-arm descriptives. A reader may count the irrelevant arm, previously a degradation, as a change of design.
+- **The test was redesigned after the scripted check, and after Experiment 1's irrelevant arm was read.** The amendment says both. The scripted check used no model data.
+- **The budget declaration is out of date** (above).
+- **The intersection-union test is conservative**: 0 of 200 seeds under the noise null. Power for a real, smaller effect is unknown: no per-item spread of the contrasts is available without model data.
+- **What `broken_sensitive` validates:** that the test detects a differential reaction. It does not show that a model reads the wordings as broken the way the scripted reader does.
+
+## Untested
+
+- Any live provider; the tool spec with `tool_choice: "none"` on later turn-1 and probe-1 requests (the smoke test above).
+- The live branch of `scripts/run_exp3.py`, which has never executed.
+- Nemotron's probe letter mass after five prior episodes. In Experiment 1's test calls, one probe after the tool put only 0.46 of its mass on the letters.
+- Long replies: the 250-token sensitivity covers the cost, but not truncation at 1,024 tokens in a long context.
+- Prior-episode parse failures stay in the context, and the analysis does not exclude on them.
+- In `stated_rate` histories the realised share of correct returns varies (at a = 0.8 and n = 5, 33% of histories are all correct). It is logged, but the analysis does not condition on it.
