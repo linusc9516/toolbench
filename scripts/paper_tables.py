@@ -479,7 +479,8 @@ def reporting_table(results: dict[str, Any], e: Path) -> str:
         *[f"{label} & " + " & ".join(v) + " \\\\" for label, v in rows],
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Exploratory checks of coarse reporting (specified before computing; Appendix~\\ref{app:exploratory}). "
+        "\\caption{Exploratory checks of coarse reporting (specified before computing; "
+        "Appendix~\\ref{app:exploratory}). "
         "``Bayes reported on the grid'' is the exact Bayes posterior from each logged prior, floored at 0.05 and "
         "rounded to 0.05, a worst case for coarse reporting. Bayes is 1 for $\\beta$ and 0 for regret and $d$.}",
         "\\label{tab:reporting}",
