@@ -190,7 +190,7 @@ def channel_table(tool: dict[str, Any], paste: dict[str, Any], h_yang: dict[str,
                 *rows,
                 "\\bottomrule",
                 "\\end{tabular}",
-                "\\caption{Channel arm: each tool trial replayed with the same content pasted as a search result "
+                "\\caption{Delivery arm: each tool trial replayed with the same content pasted as a search result "
                 "after the same turn-1 reply. Contradiction cells, true-rate weights, paired by item; 95\\% bootstrap "
                 "intervals over items. The H-Kumaran statistic is the true-rate-weighted signed deviation over the "
                 "contradiction cells.}",
@@ -406,7 +406,7 @@ def hypothesis_index(results: dict[str, Any], h_yang: dict[str, Any], exp3: dict
             vals.append(f"{sign} {{\\scriptsize ($p{p_text(y['p'])}$)}}")
         else:
             vals.append("not run")
-    rows.append("H-Yang: channel changes $d$ & Channel & " + " & ".join(vals) + " \\\\")
+    rows.append("H-Yang: delivery changes $d$ & Delivery & " + " & ".join(vals) + " \\\\")
     nem = results["nemotron_3_5_lightning"]["experiment_2"]
     e2 = ["not computable", f"{nem['relevant']['verdict']} / {nem['irrelevant']['verdict']}", "not tested"]
     rows.append("Probe--stated divergence rises & Exp.~2 & " + " & ".join(e2) + " \\\\")
