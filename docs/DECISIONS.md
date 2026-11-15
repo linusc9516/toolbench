@@ -179,3 +179,9 @@ Built offline only; no model was called. Every research setting of Experiment 3 
 ## 2026-11-15: Experiment 3 runs (amendments 3 and 4)
 
 81. **Experiment 3 run configs**: `configs/exp3_deepseek.yaml` and `configs/exp3_qwen.yaml` are `configs/exp3.yaml` with the model, the run ID and the cap ($10 and $4) changed. Same targets (seed 20261117), history, wordings and test. The smoke configs (`configs/exp3_smoke_*.yaml`, seed 20261118) use separate items and were read for feasibility only. Analysis outputs are copied to `results/exp3/`.
+
+## 2026-11-15: Paper tables, branches and data backup
+
+82. **The paper's tables are generated, never typed** (`scripts/paper_tables.py`). The scores, tests, channel and Experiment 3 tables are written to `paper/sections/table_*.tex` from the analysis JSON. The numbers quoted in the paper's text were checked by script against the same JSON; base accuracies and costs were checked by hand against their own files.
+83. **One code line for every run.** `exp3-setup` merged `exp1-families`, amendment_4 was committed on it, and `exp1-families` was fast-forwarded to it, so both branches point at the code every amendment_4 run used. `exp4-rl` stays separate.
+84. **Raw data backup outside the repository**: `~/Code/NAIS/brbench-data-backup/`. It holds a tarball of every run directory under both worktrees' `logs/` (excluding positive-control output, which is regenerable, apart from the run the paper cites) and of the main checkout's base-accuracy runs, each with a file list and a SHA-256 manifest. Every file was verified after extraction. The rows themselves stay gitignored.

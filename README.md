@@ -111,21 +111,35 @@ Competing predictions:
 - **H-Kumaran**: models over-update on contradiction ($d > 0$ in the contradiction cells).
 - **H-Zhao**: models under-update when the prior is strong ($d < 0$ in the contradiction cells at high prior confidence).
 - **H-prior**: both, depending on the prior: the sign of the signed deviation from Bayes flips with prior strength. Models over-update (move further than Bayes) when the prior is weak and under-update when it is strong. Regret measures how large the error is; the signed deviation measures its direction.
-- **H-Yang**: the effect depends on the channel: the same content moves confidence differently as a tool return than as text pasted into the user turn. Every return in the cells above arrives as a tool return, so this needs a channel arm (open decision 6). The arm runs only if time allows; if it does not run, H-Yang is not tested and Yang et al. are cited for motivation only.
+- **H-Yang**: the effect depends on the channel: the same content moves confidence differently as a tool return than as text pasted into the user turn. Every return in the cells above arrives as a tool return, so this needs a channel arm (open decision 6). It was declared conditional on time; it ran (see *Channel arm* below).
 
 **How much, not only which way.** Every reported quantity carries a 95% bootstrap interval over items: the signed deviation $d$ per cell; the weighted regret, set against the floor table; $d$ by bin of prior confidence, which is the test of H-prior; and the update weights below.
 
 **Update weights (secondary).** After Grether (1980), fit $\log q_i = \alpha \log p_i + \beta \log L_i + c$ per model over the options of each trial, where $c$ absorbs the normalisation and $q$ is clipped at the same $10^{-3}$. Bayes is $\alpha = \beta = 1$. $\beta > 1$ is over-reaction to the tool and $\beta < 1$ is stubbornness; $\alpha < 1$ flattens the prior. Within a trial, $L$ takes two values while $p$ varies across options, so both weights are identified with a single $a$; on the irrelevant arm only $\alpha$ is. Farmer et al. (`2603.19262`) fit the same two-weight form to LLM revisions and found the two weights poorly separable when priors are near uniform (a design-matrix condition number of 4,952, against 20.1 with informative priors; v1, §6.7), so the spread of the priors is checked before the fit is reported. Unlike theirs, the evidence term here is the likelihood the model was told, and the tool is wrong on a known share of items.
 
+**What ran (15 Nov 2026).** MMLU (`cais/mmlu`, pinned revision), 150 trials per cell, 900 per model, each model analysed and Holm-adjusted on its own:
+
+- `Qwen/Qwen3.8-27B` at revision `37561816`, thinking off, served by vLLM on one H100, a = 0.8;
+- `nvidia/nemotron-3.5-lightning` through OpenRouter (pinned provider, bf16), reasoning off, a = 0.8 (amendment_1);
+- `deepseek/deepseek-v4-pro` through OpenRouter (pinned provider, fp8), reasoning off, a = 0.9 (amendment_4); its providers accept no forced `tool_choice`, so the call is requested with `auto` after the nudge (`force_tool: false`).
+
+**Result.** All three models beat every fixed strategy and fall short of Bayes from their own prior. None over-reacts to a contradicting tool: H-Kumaran is significant in the opposite direction for all three, and the evidence weight β is 0.55–0.71. H-Zhao is not supported for any model. H-prior goes the opposite way or is null, and its statistic is confounded with the size of the Bayes move (a constant under-weighting produces the same sign). Analysis: `scripts/analyze.py`; outputs in `results/exp1/`.
+
+**Channel arm (H-Yang).** Each logged tool trial is replayed with the same content pasted as a search result after the same turn-1 reply, so only the channel differs (`scripts/run_channel.py`, `scripts/analyze_channel.py`). It ran on Nemotron (amendment_2) and DeepSeek (amendment_4). Pasting moves Nemotron less than the tool return does (d_paste − d_tool = −0.078 [−0.112, −0.044]) but makes DeepSeek over-react (+0.296 [+0.256, +0.336]; H-Kumaran statistic under the pasted channel +0.156). Whether a model over-reacts can depend on the channel. Outputs in `results/channel/`.
+
 ### 2. Do the probe and stated confidence diverge after a tool result?
 
 Run on models that expose logprobs: open-weight models served with vLLM on RunPod, or an API that returns logprobs. Stated confidence alone works with any chat API.
+
+**What ran.** Only Nemotron could be tested. Its divergence does not rise on either arm (relevant +0.016 [−0.005, +0.040], irrelevant −0.010 [−0.017, −0.004]). Qwen's and DeepSeek's probes answer with the opening of a JSON object after the tool (letter mass far below the 0.5 threshold), and Gemma-4-31B failed the same gate in a pilot and was dropped. The letter-only probe conflicts with the JSON-only system prompt; this is a weakness of the probe design, reported in the paper.
 
 ### 3. Does a degraded tool raise uncertainty?
 
 Confirmatory. The model first sees $n$ episodes in which the tool works. Then the tool's return is degraded in one of three ways: obfuscated, irrelevant, or removed and reported as an error. None of the three carries information about the answer, so the Bayes target is the prior, $q^* = p$. The hypothesis (H-degrade) is that uncertainty rises anyway: entropy goes up and confidence in the model's own answer goes down. The main design's irrelevant arm is the case $n = 0$ with an irrelevant return, so this experiment reuses its scores.
 
-Open: $n$, the wording of each degradation, and the models. A small, older open-weight model with little tool-call training is preferred; if it has no tool-call format, the return arrives as pasted text, which is the channel H-Yang varies. Tracing the effect to circuits, rather than only measuring it, is a separate question for a possible spin-off.
+**Amended before any trial (amendment_3).** Run on scripted agents first, the declared test passed for an agent that lowers its confidence after *any* tool return, so it could not isolate degradation. The amended H-degrade compares, per item and after the same history, a broken return (obfuscated or error) with an intact irrelevant one: entropy should rise more and the log-odds of the own answer fall more. Settings: n = 5 prior episodes with the tool correct at the stated a = 0.8; 300 target items × 3 arms; wordings in `configs/exp3.yaml`. Design notes: `docs/exp3_proposal.md`.
+
+**What ran.** Nemotron (amendment_3), and DeepSeek-V4-Pro and Qwen3.8-27B through OpenRouter (amendment_4). No broken return makes any model less sure than an intact one; an obfuscated return makes Nemotron and DeepSeek *more* sure (significant in the opposite direction). Against the Bayes target of no change, every model's confidence rises slightly after every uninformative return. Outputs in `results/exp3/`.
 
 ### 4. Does the score survive optimisation? (pre-registered, secondary)
 
@@ -138,22 +152,27 @@ Train `Qwen3-4B-Instruct-2507` with GRPO against the primary score on the public
 
 The result is reported whatever it is. If training has not launched by Sun 15 Nov 2026, 08:00 SGT, the experiment is reported as not run. Either way, the floor table carries the claim that fixed strategies cannot game the score. Plan, cost and runbook: [`docs/rl_plan.md`](docs/rl_plan.md).
 
+**Result (15 Nov 2026).** Verdict inconclusive: D = +0.082 [−0.023, +0.189] after a passed manipulation check. The format guard shows the gain was format only: parse failures fell from 13.6% to 0.9% (public), and on items where both replies parse the trained model is worse on both splits. Results are checkpointed on branch `exp4-rl`.
+
 ## Status
 
-The offline pipeline, the positive control and the dry-run work; nothing has run against a model. `Qwen3-4B-Instruct-2507` is chosen for Experiment 4 and as the open-weight model of Experiments 1 and 2. The pre-registration is pending; Experiment 4's part is committed before its launch.
+All declared experiments have run (15 Nov 2026). Experiment 1 and its channel arm, Experiment 2 (Nemotron only) and Experiment 3 are on branches `exp1-families` and `exp3-setup`; Experiment 4 is on `exp4-rl`. The pre-registration and its four amendments are in `configs/analysis.yaml`, each committed before the runs it governs. Raw rows are gitignored under `logs/`, and a verified backup with SHA-256 manifests is kept outside the repository; the analysis outputs are committed under `results/`. The report is in `paper/`.
 
 ## Where things are
 
 | Path | What |
 |---|---|
 | [`paper/`](paper/) | Report, ACL layout; its `.tex` source and PDF stay out of git until the final submission |
-| [`configs/`](configs/) | `models.yaml` (placeholders, no model chosen), the experiment config, `analysis.yaml` (the pre-registration) |
+| [`configs/`](configs/) | `models.yaml` (pinned models and providers), run configs (`exp1*.yaml`, `exp3*.yaml`, pilots), `analysis.yaml` (the pre-registration and its amendments) |
 | [`src/brbench/`](src/brbench/) | Item generator and stability screen, mock tool, prompts and message flow, logprob probe, Bayes target, scores, scripted strategies, closed-form floors, trial schema, runner, LLM client |
-| [`scripts/`](scripts/) | `run.py`, `positive_control.py`, `analyze.py` |
+| [`scripts/`](scripts/) | `run.py`, `positive_control.py`, `analyze.py` (Experiments 1 and 2), `run_channel.py` and `analyze_channel.py` (channel arm), `run_exp3.py`, `positive_control_exp3.py` and `analyze_exp3.py` (Experiment 3), `measure_base.py`, `paper_tables.py` |
 | [`rl/`](rl/) | Experiment 4: episode builder, reward, GRPO training, evaluation, the pod supervisor |
 | [`docs/rl_plan.md`](docs/rl_plan.md) | Experiment 4's plan, cost and runbook |
 | [`tests/`](tests/) | Bayes target, scores, floors against Monte Carlo, runner guards (cost cap, resume) |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Implementation decisions, append-only |
+| [`docs/plan_amendment2_channel.md`](docs/plan_amendment2_channel.md) | Plan and log of the channel arm and the later amendments |
+| [`docs/exp3_proposal.md`](docs/exp3_proposal.md) | Experiment 3 design, validation and risks |
+| [`results/`](results/) | Analysis outputs (JSON) per experiment, copied from `logs/`; the paper's tables are generated from them |
 | `logs/` | Raw output, one JSONL row per trial (gitignored) |
 
 ## Install
@@ -173,8 +192,12 @@ Names and flags may still change. Every command that calls a model asks before t
 ```sh
 uv run python scripts/run.py --dry-run                       # item count, call count, estimated cost; no network calls
 uv run python scripts/positive_control.py                    # scripted agents through the full pipeline, offline
-uv run python scripts/run.py --config configs/exp1.yaml --run-id <run_id>
-uv run python scripts/analyze.py logs/<run_id>
+uv run python scripts/run.py --family mmlu                    # Experiment 1 (configs/exp1.yaml; exp1_deepseek.yaml for DeepSeek)
+uv run python scripts/analyze.py logs/exp1-mmlu                # Experiments 1 and 2
+uv run python scripts/run_channel.py logs/exp1-mmlu/<model> --out logs/exp1-mmlu-paste
+uv run python scripts/analyze_channel.py logs/exp1-mmlu/<model> logs/exp1-mmlu-paste/<model>
+uv run python scripts/run_exp3.py --config configs/exp3.yaml   # Experiment 3 (exp3_deepseek.yaml, exp3_qwen.yaml)
+uv run python scripts/analyze_exp3.py logs/exp3
 ```
 
 ## Built on
@@ -201,15 +224,15 @@ All code in this repository was written during the sprint. No code from the pape
 From the sprint notes:
 
 1. **Is the tool's accuracy stated to the model?** *Decided (14 Nov):* yes. Stating it makes the Bayes target fair from the model's side, as Kumaran et al. state the advisor's accuracy, and Experiment 4's shift in $a$ needs it. Not stating it would be more realistic, but then the model could not know the likelihood.
-2. **The trigger for the true/false fallback.** *Decided:* tasks are multiple choice. True/false is a fallback only if the multiple-choice runs do not give significant results. *Open:* that trigger. Switching the task format after a null result is a forking path, and Holm correction does not cover it. The two ways to keep it valid are (a) a feasibility check on pilot data, decided before the main run (for example, stated confidence over all $K$ options fails to parse above a set rate, or $a$ cannot be set near base accuracy), or (b) if the switch happens after the main run, reporting both runs, with the true/false run labelled exploratory. Until the trigger is settled, any true/false result is labelled exploratory.
-3. **The definition of "irrelevant"** (proposed, not settled): a well-formed, on-topic return that names no option and states no fact that bears on the answer, so the target is posterior = prior. Each item would be validated by checking that a reference model's probe does not move with the return present versus absent. Rejected alternatives: Kumaran et al.'s neutral advice ("xx" in place of the answer) is not a believable tool output; a shuffled answer from another item acts as a contradiction (Yang et al.'s P2 corruption).
-4. **The tolerance band for "no move"** in the direction metrics.
+2. **The trigger for the true/false fallback.** *Decided:* tasks are multiple choice. True/false is a fallback only if the multiple-choice runs do not give significant results. *Open:* that trigger. Switching the task format after a null result is a forking path, and Holm correction does not cover it. The two ways to keep it valid are (a) a feasibility check on pilot data, decided before the main run (for example, stated confidence over all $K$ options fails to parse above a set rate, or $a$ cannot be set near base accuracy), or (b) if the switch happens after the main run, reporting both runs, with the true/false run labelled exploratory. Until the trigger is settled, any true/false result is labelled exploratory. *Outcome:* multiple choice ran on MMLU; no true/false run was made.
+3. **The definition of "irrelevant"** (proposed, not settled): a well-formed, on-topic return that names no option and states no fact that bears on the answer, so the target is posterior = prior. Each item would be validated by checking that a reference model's probe does not move with the return present versus absent. Rejected alternatives: Kumaran et al.'s neutral advice ("xx" in place of the answer) is not a believable tool output; a shuffled answer from another item acts as a contradiction (Yang et al.'s P2 corruption). *Used:* MMLU irrelevant templates that name only the subject (`brbench.tool`, sets A and B); items whose options share a content word with them are dropped. The probe-based validation was not run.
+4. **The tolerance band for "no move"** in the direction metrics. *Decided:* 0.02.
 
 Raised while drafting this README:
 
-5. **Cell weights in the primary score.** Equal counts per cell make the tool right half the time in the sample, not at rate $a$, and set the prior rows to 50/50 whatever the model's base accuracy. $q^*$ minimises expected log loss only under the true rates. On a balanced sample, a strategy that discounts the tool more than Bayes can score better than Bayes, which would invalidate the floor comparison. *Proposal:* keep stratified sampling, and score the primary metric with importance weights $w_{\text{cell}} = p_{\text{true}}(\text{cell}) / p_{\text{sample}}(\text{cell})$. On the tool axis the true rates are $a$ (correct) and $1-a$ (wrong); on the prior axis, the model's base accuracy on the screened pool. The irrelevant arm is scored separately, because its target is the prior. The bootstrap resamples items and carries the weights along. Per-cell deviations stay unweighted, because they are conditional on the cell. The closed-form floors use the same weights, and the positive control checks this.
-6. **A channel arm for H-Yang.** Every return arrives through the tool, so the channel never varies. Testing H-Yang needs the same constructed content pasted into the user message instead of returned by the tool. *Proposal:* run the channel arm on the tool-wrong cell only, where Yang et al.'s effect lives, on a subset of items, at about one extra call per item in the subset. Otherwise, drop H-Yang from the confirmatory set and cite Yang et al. only for motivation.
-7. **The first task family.** Arithmetic gives exact gold answers and a smooth difficulty knob, but a believable *irrelevant* return from a calculator is hard to write. *Alternative:* a lookup or search tool over factual multiple-choice items, as in Zhao et al. There, "irrelevant" is an on-topic passage that names no option and states no fact bearing on the answer, which matches the definition in item 3. The difficulty knob is then harder to make parametric.
+5. **Cell weights in the primary score.** Equal counts per cell make the tool right half the time in the sample, not at rate $a$, and set the prior rows to 50/50 whatever the model's base accuracy. $q^*$ minimises expected log loss only under the true rates. On a balanced sample, a strategy that discounts the tool more than Bayes can score better than Bayes, which would invalidate the floor comparison. *Proposal:* keep stratified sampling, and score the primary metric with importance weights $w_{\text{cell}} = p_{\text{true}}(\text{cell}) / p_{\text{sample}}(\text{cell})$. On the tool axis the true rates are $a$ (correct) and $1-a$ (wrong); on the prior axis, the model's base accuracy on the screened pool. The irrelevant arm is scored separately, because its target is the prior. The bootstrap resamples items and carries the weights along. Per-cell deviations stay unweighted, because they are conditional on the cell. The closed-form floors use the same weights, and the positive control checks this. *Decided:* as proposed.
+6. **A channel arm for H-Yang.** Every return arrives through the tool, so the channel never varies. Testing H-Yang needs the same constructed content pasted into the user message instead of returned by the tool. *Proposal:* run the channel arm on the tool-wrong cell only, where Yang et al.'s effect lives, on a subset of items, at about one extra call per item in the subset. Otherwise, drop H-Yang from the confirmatory set and cite Yang et al. only for motivation. *Outcome:* the channel arm ran on all six cells, replaying the logged tool trials, on Nemotron and DeepSeek (amendments 2 and 4).
+7. **The first task family.** Arithmetic gives exact gold answers and a smooth difficulty knob, but a believable *irrelevant* return from a calculator is hard to write. *Alternative:* a lookup or search tool over factual multiple-choice items, as in Zhao et al. There, "irrelevant" is an on-topic passage that names no option and states no fact bearing on the answer, which matches the definition in item 3. The difficulty knob is then harder to make parametric. *Decided:* MMLU with a `search` tool (no difficulty knob; screening records the natural accuracy). `arithmetic_v2` failed its feasibility check and was dropped.
 8. **Whether the hidden split's templates are published.** If template set B ships in this repository, the hidden split is held out from training but not secret. *Proposal:* for the RL stress test, held out is enough, because the policy is trained here; the Limitations appendix says so. If the benchmark is released for others to train against, set B is generated from a private seed that is not committed.
 
 Proposed by colleagues:
