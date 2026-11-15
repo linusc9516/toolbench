@@ -65,3 +65,10 @@ Pilot: `logs/exp1-gemma-pilot-mmlu/` (24 trials, 1,500 screening rows, $0.15 in 
 ## 5. Decision after the pilot (15 Nov 2026, about 16:50 SGT)
 
 The user dropped Gemma-4-31B: it failed the probe gate, and the full run would have taken about 12 hours. Experiment 2 stays Nemotron-only, with the probe-design weakness stated in the paper. The channel arm runs on Nemotron only. No amendment_2 for Gemma is made; the `gemma_4_31b` entry in `configs/models.yaml` and the pilot data stay as a record.
+
+## 6. Channel arm done (15 Nov 2026, about 17:40 SGT)
+
+- Amendment_2 committed as `d419606` after the offline positive control and a 30-trial feasibility pilot (29 of 30 parsed; the estimate was not read).
+- Full run: 900 pasted trials, 0 failed, $0.03 (`logs/exp1-mmlu-paste/`).
+- H-Yang on Nemotron: d_paste − d_tool = −0.078 [−0.112, −0.044], 261 contradiction-cell pairs, p < 0.001. The pasted search result moves Nemotron less towards the named option than the tool return does. β falls from 0.55 (tool) to 0.42 [0.37, 0.47] (pasted), and the paired difference in the irrelevant cells is within ±0.01.
+- Experiment 3: the offline build is on branch `exp3-setup` and not merged. Its declared H-degrade statistic is confounded: it comes out positive for an agent that lowers its confidence after any tool return. It is not run.
