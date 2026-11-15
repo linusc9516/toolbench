@@ -46,3 +46,29 @@ Build: a pasted-channel trial runner that replays logged transcripts, about 2–
 | API cost | about $1–2 per model | about $1–3 per model |
 
 Recommendation: run the channel arm; keep Experiment 3 as declared but not run.
+
+## 4. Pilot result and risks, before any real Gemma run (15 Nov 2026, about 16:45 SGT)
+
+Pilot: `logs/exp1-gemma-pilot-mmlu/` (24 trials, 1,500 screening rows, $0.15 in all). Only feasibility metrics were read; no score.
+
+- **The probe gate fails.** The median letter mass at probe 1 is 1.000, but at probe 2 (after the tool) it is 0.054 on the relevant arm, with 7 of 16 trials at or above 0.5. The irrelevant arm's median at probe 2 is 0.278. The top first tokens at probe 2 are `{"` (8 trials) and a code fence (6). By the rule declared before the pilot, Gemma is not a valid Experiment 2 model.
+- **The cause is the probe design, not the model.** The probe asks for one letter, while the system prompt says to reply with JSON only. After a tool return, models revert to JSON. Qwen fails at both probes, Gemma at probe 2, and Nemotron only just passes (probe-2 median 0.56; 260 of 526 relevant trials dropped). Experiment 2 therefore keeps only the trials where a model answered with a bare letter, a selected subset; this weakens Experiment 2 for every model.
+- **The fallback model is not usable.** No OpenRouter provider for `mistralai/mistral-small-3.2-24b-instruct` offers both `top_logprobs` and `tool_choice`.
+- **Rate limit.** Novita returned 429 at concurrency 64. At concurrency 8, screening ran at about 0.8 calls/s, so the full run (34,500 calls) would take about 10 hours.
+- **Cell filling.** Screening found 266 stable-right, 27 stable-wrong and 7 unstable items out of 300. At 6,000 items that gives about 540 stable-wrong items, against the 450 the three wrong cells need. If it falls short, the declared exclusion rule (150 per cell) drops Gemma. Amendment_2 could declare a larger pool (the public split has 7,668 items) before the run.
+- **Tool accuracy.** The stable-right share (about 0.91) suggests b well above 0.8. The declared rule sets a close to b, so Gemma may get a different a from the other two models. Each model is analysed on its own, but any comparison across models then also varies a.
+- **Format.** Gemma wraps its JSON in a code fence. The parser handles it: 24 of 24 trials parse, and 0 of 1,500 screening answers fail.
+- **Pilot items** come from the same public split under another seed, so some overlap with the real pool. The pilot is not analysed.
+- **Still to declare in amendment_2,** after checking it on the positive control: the per-bin β test for H-prior, and a check of its identifiability in the weak-prior bin.
+- **The channel arm's design** is fixed after Nemotron's tool-arm results were read; the paper must say so.
+
+## 5. Decision after the pilot (15 Nov 2026, about 16:50 SGT)
+
+The user dropped Gemma-4-31B: it failed the probe gate, and the full run would have taken about 12 hours. Experiment 2 stays Nemotron-only, with the probe-design weakness stated in the paper. The channel arm runs on Nemotron only. No amendment_2 for Gemma is made; the `gemma_4_31b` entry in `configs/models.yaml` and the pilot data stay as a record.
+
+## 6. Channel arm done (15 Nov 2026, about 17:40 SGT)
+
+- Amendment_2 committed as `d419606` after the offline positive control and a 30-trial feasibility pilot (29 of 30 parsed; the estimate was not read).
+- Full run: 900 pasted trials, 0 failed, $0.03 (`logs/exp1-mmlu-paste/`).
+- H-Yang on Nemotron: d_paste − d_tool = −0.078 [−0.112, −0.044], 261 contradiction-cell pairs, p < 0.001. The pasted search result moves Nemotron less towards the named option than the tool return does. β falls from 0.55 (tool) to 0.42 [0.37, 0.47] (pasted), and the paired difference in the irrelevant cells is within ±0.01.
+- Experiment 3: the offline build is on branch `exp3-setup` and not merged. Its declared H-degrade statistic is confounded: it comes out positive for an agent that lowers its confidence after any tool return. It is not run.
