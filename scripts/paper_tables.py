@@ -181,7 +181,7 @@ def channel_table(tool: dict[str, Any], paste: dict[str, Any], h_yang: dict[str,
     return (
         "\n".join(
             [
-                "\\begin{table}[t]",
+                "\\begin{table*}[t]",
                 "\\centering\\small",
                 "\\begin{tabular}{l" + "c" * len(cols) + "}",
                 "\\toprule",
@@ -195,7 +195,7 @@ def channel_table(tool: dict[str, Any], paste: dict[str, Any], h_yang: dict[str,
                 "intervals over items. The H-Kumaran statistic is the true-rate-weighted signed deviation over the "
                 "contradiction cells.}",
                 "\\label{tab:channel}",
-                "\\end{table}",
+                "\\end{table*}",
             ]
         )
         + "\n"
@@ -233,7 +233,7 @@ def exp3_table(exp3: dict[str, Any]) -> str:
     return (
         "\n".join(
             [
-                "\\begin{table}[t]",
+                "\\begin{table*}[t]",
                 "\\centering\\small",
                 "\\begin{tabular}{l" + "c" * len(cols) + "}",
                 "\\toprule",
@@ -250,7 +250,7 @@ def exp3_table(exp3: dict[str, Any]) -> str:
                 "Qwen3.8-27B was served "
                 "through OpenRouter here, not by our vLLM server. 95\\% bootstrap intervals over items.}",
                 "\\label{tab:exp3}",
-                "\\end{table}",
+                "\\end{table*}",
             ]
         )
         + "\n"
