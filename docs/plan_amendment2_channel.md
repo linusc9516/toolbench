@@ -72,3 +72,9 @@ The user dropped Gemma-4-31B: it failed the probe gate, and the full run would h
 - Full run: 900 pasted trials, 0 failed, $0.03 (`logs/exp1-mmlu-paste/`).
 - H-Yang on Nemotron: d_paste − d_tool = −0.078 [−0.112, −0.044], 261 contradiction-cell pairs, p < 0.001. The pasted search result moves Nemotron less towards the named option than the tool return does. β falls from 0.55 (tool) to 0.42 [0.37, 0.47] (pasted), and the paired difference in the irrelevant cells is within ±0.01.
 - Experiment 3: the offline build is on branch `exp3-setup` and not merged. Its declared H-degrade statistic is confounded: it comes out positive for an agent that lowers its confidence after any tool return. It is not run.
+
+## 7. Experiment 3 run (15 Nov 2026, about 18:10–18:45 SGT)
+
+- The user reversed the decision not to run it. Amendment_3 (`f907b81`) replaced the confounded H-degrade test with a broken-versus-intact contrast, after a 9-trial smoke test. Nemotron only, n = 5, 300 targets × 3 arms.
+- The run is on branch `exp3-setup` (`logs/exp3/` in that worktree): 891 of 900 trials, with 9 failing on a provider 400 (DECISIONS #75); $1.68.
+- Result: error − irrelevant is null (Holm p = 0.35); obfuscated − irrelevant is significant in the opposite direction (Δlog-odds +0.240 [+0.161, +0.336]), so a garbled return raises confidence. Confidence rises slightly against Bayes after all three uninformative returns.
