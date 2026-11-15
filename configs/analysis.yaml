@@ -1,7 +1,7 @@
 # Pre-registration: PARTIAL. Experiment 4 is declared (user approval, 14 Nov 2026) and binding once committed; every
 # null below is still open. This file's commit is the timestamped record: paper/sections/appendix_prereg.tex mirrors
 # it but is untracked until the final submission. Research decisions are the user's.
-status: partial                 # declared: experiment_4, log_loss_floor, state_accuracy; the rest is open. Not yet committed.
+status: partial                 # declared: experiment_4 (committed 7eec4b1); experiment_1 (MMLU, Qwen3.8-27B) below; experiments 2 and 3 open
 
 independent_unit: item          # bootstrap over items, never over calls or rounds
 bootstrap: {n_boot: 10000, interval: 0.95}
@@ -10,8 +10,9 @@ multiple_comparisons: holm      # within each declared family
 primary_metric:
   name: log_loss_gold           # -log q[gold] over all K options, turn 2
   log_loss_floor: 1.0e-3        # stated probabilities below are clipped; max loss 6.9 nats
-  cell_weights: null            # open decision 5; proposal: true-rate importance weights (scoring.true_rate_weights),
-                                # irrelevant arm scored separately (scoring.irrelevant_weights)
+  cell_weights: true_rate       # scoring.true_rate_weights over the 4 tool-relevant cells; the irrelevant arm is scored
+                                # separately (scoring.irrelevant_weights)
+  format_policy: "The primary metric and every hypothesis test use trials whose turn-1 and turn-2 replies both parse (parse-both): the Bayes target needs the turn-1 prior, and a format failure says nothing about updating. Reported alongside, never instead: the parse-failure rate per cell and turn, and a raw score where a turn-2 failure after a parsed turn 1 takes the log-loss floor. The parser reads the last JSON object with an answer or probabilities key, so text reasoning before the JSON is allowed."
 
 tool:
   state_accuracy: true          # a is given in the system prompt (decided 14 Nov 2026)
@@ -19,10 +20,10 @@ tool:
 secondary_metrics:
   - regret_vs_bayes             # model log loss minus Bayes-from-own-prior log loss
   - signed_deviation_per_cell   # q_t - q*_t; positive = over-reaction to the tool
-  - signed_deviation_by_prior_bin  # the test of H-prior; bins: null
-  - direction_accuracy_per_cell # tolerance band for "no move": null (open decision 4)
+  - signed_deviation_by_prior_bin  # the test of H-prior; bins on the stated turn-1 probability of the own answer: [0, 0.75), [0.75, 0.9), [0.9, 1]
+  - direction_accuracy_per_cell # "no move" when |q2 - q1| on the own answer < 0.02
   - entropy_direction
-  - probe_vs_stated_divergence  # distance measure: null
+  - probe_vs_stated_divergence  # total variation distance between probe and stated distributions
   - update_weights              # Grether-style fit, below
   - k_sample_agreement          # optional
 
@@ -38,7 +39,12 @@ update_weights:
 
 hypotheses:
   experiment_1:
-    family: null                # Holm family: to declare
+    family: [H-Kumaran, H-Zhao, H-prior]   # Holm family; floors are descriptive, H-Yang not run
+    task_family: "mmlu: cais/mmlu test split at revision c30699e8, filtered (brbench.mmlu); public split only, template set A"
+    model: "Qwen/Qwen3.8-27B at revision 37561816, thinking off (chat_template_kwargs enable_thinking false), served by vLLM"
+    tool_accuracy: "a = 0.8, set close to the model's measured base accuracy b = 0.83 [0.81, 0.85] (1,500 public MMLU items, greedy, turn 1 only, drawn apart from the trial items)"
+    sizes: "150 trials per cell, 900 in all; screening pool 6000 items, 5 runs each at temperature 0.7"
+    tests: "H-Kumaran: lower bound of the 95% interval of the true-rate-weighted signed deviation over the contradiction cells (right_wrong, wrong_correct) > 0. H-Zhao: upper bound < 0 in the contradiction cells within the [0.9, 1] prior bin. H-prior: the deviation in the [0, 0.75) bin minus the [0.9, 1] bin has a lower bound > 0. Holm-adjusted across the family."
     H-Kumaran: "Over-update on contradiction: signed deviation > 0 in the contradiction cells."
     H-Zhao: "Under-update when the prior is strong: signed deviation < 0 in the contradiction cells at high prior confidence."
     H-prior: "The sign of the signed deviation flips with prior strength: over-update when weak, under-update when strong."
@@ -119,14 +125,15 @@ task_format:
   fallback: true_false          # trigger open; any true/false result is labelled exploratory until it is settled
 
 exclusions:
-  min_items_per_cell: null      # a model that cannot fill every cell is excluded
-  probe_min_letter_mass: null   # probe readings with less mass on option letters are dropped
-  stated_parse_failures: null   # rule for trials whose stated confidence does not parse
+  min_items_per_cell: 150       # a model that cannot fill every cell is excluded
+  probe_min_letter_mass: 0.5    # probe readings with less mass on option letters are dropped
+  stated_parse_failures: "see primary_metric.format_policy"
 
 models:
   experiment_4: [Qwen/Qwen3-4B-Instruct-2507]
-  experiments_1_2_open_weight: Qwen/Qwen3-4B-Instruct-2507
+  experiments_1_2_open_weight: Qwen/Qwen3.8-27B   # revision 37561816, thinking off
   experiments_1_2_api: null
 budget_usd:
   api: null
   runpod_experiment_4: {soft: 30, hard: 75}   # 4x A40 Secure Cloud, CA-MTL-1; fallback 1x A40, then H100 SXM 80 GB
+  runpod_experiment_1: {soft: 15, hard: 30}   # 4x A40 (tensor parallel), fallback 2x A40; never an H100 without the user's explicit permission
