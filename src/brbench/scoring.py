@@ -114,6 +114,18 @@ def stratified_bootstrap_ci(
     return weighted_cell_mean(cell_values, weights), float(lo), float(hi)
 
 
+def holm(p_values: Mapping[str, float]) -> dict[str, float]:
+    """Holm step-down adjusted p-values."""
+    order = sorted(p_values, key=p_values.get)
+    m = len(order)
+    adjusted: dict[str, float] = {}
+    running = 0.0
+    for i, name in enumerate(order):
+        running = max(running, min(1.0, (m - i) * p_values[name]))
+        adjusted[name] = running
+    return adjusted
+
+
 def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """Wilson score interval for a binomial proportion; (0, 1) when n is 0."""
     if n == 0:

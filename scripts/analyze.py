@@ -29,6 +29,7 @@ from brbench.scoring import (
     bootstrap_means,
     confidence_direction,
     entropy_direction,
+    holm,
     irrelevant_weights,
     log_loss,
     true_rate_weights,
@@ -157,18 +158,6 @@ def plain_estimate(values: Sequence[float], n_boot: int, rng: np.random.Generato
     if not values:
         return Estimate(float("nan"), np.full(n_boot, np.nan), 0, [])
     return Estimate(float(np.mean(values)), bootstrap_means(values, n_boot, rng), len(values), [])
-
-
-def holm(p_values: Mapping[str, float]) -> dict[str, float]:
-    """Holm step-down adjusted p-values."""
-    order = sorted(p_values, key=p_values.get)
-    m = len(order)
-    adjusted: dict[str, float] = {}
-    running = 0.0
-    for i, name in enumerate(order):
-        running = max(running, min(1.0, (m - i) * p_values[name]))
-        adjusted[name] = running
-    return adjusted
 
 
 # --- update weights -------------------------------------------------------------------------------------------------
