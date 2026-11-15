@@ -61,3 +61,7 @@ Pilot: `logs/exp1-gemma-pilot-mmlu/` (24 trials, 1,500 screening rows, $0.15 in 
 - **Pilot items** come from the same public split under another seed, so some overlap with the real pool. The pilot is not analysed.
 - **Still to declare in amendment_2,** after checking it on the positive control: the per-bin β test for H-prior, and a check of its identifiability in the weak-prior bin.
 - **The channel arm's design** is fixed after Nemotron's tool-arm results were read; the paper must say so.
+
+## 5. Decision after the pilot (15 Nov 2026, about 16:50 SGT)
+
+The user dropped Gemma-4-31B: it failed the probe gate, and the full run would have taken about 12 hours. Experiment 2 stays Nemotron-only, with the probe-design weakness stated in the paper. The channel arm runs on Nemotron only. No amendment_2 for Gemma is made; the `gemma_4_31b` entry in `configs/models.yaml` and the pilot data stay as a record.
