@@ -1,0 +1,46 @@
+{
+  "nemotron_3_5_lightning": {
+    "prose_rate_tool": 0.016,
+    "prose_rate_paste": 0.0,
+    "all": {
+      "point": -0.078,
+      "ci": [
+        -0.111,
+        -0.044
+      ],
+      "n": 261,
+      "p": 0.0
+    },
+    "json_only": {
+      "point": -0.078,
+      "ci": [
+        -0.111,
+        -0.044
+      ],
+      "n": 261,
+      "p": 0.0
+    }
+  },
+  "deepseek_v4_pro": {
+    "prose_rate_tool": 0.182,
+    "prose_rate_paste": 0.0,
+    "all": {
+      "point": 0.296,
+      "ci": [
+        0.256,
+        0.336
+      ],
+      "n": 300,
+      "p": 0.0
+    },
+    "json_only": {
+      "point": 0.183,
+      "ci": [
+        0.14,
+        0.228
+      ],
+      "n": 218,
+      "p": 0.0
+    }
+  }
+}
