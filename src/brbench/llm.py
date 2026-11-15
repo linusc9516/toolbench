@@ -42,6 +42,8 @@ class ModelSpec:
     price_in_per_mtok: float
     price_out_per_mtok: float
     placeholder: bool
+    revision: str | None = None
+    extra_body: dict[str, Any] | None = None
 
     def cost(self, input_tokens: int, output_tokens: int) -> float:
         return (input_tokens * self.price_in_per_mtok + output_tokens * self.price_out_per_mtok) / 1e6
@@ -62,6 +64,8 @@ def load_models(path: Path) -> dict[str, ModelSpec]:
             price_in_per_mtok=float(entry.get("price_in_per_mtok", 0.0)),
             price_out_per_mtok=float(entry.get("price_out_per_mtok", 0.0)),
             placeholder=bool(entry.get("placeholder", False)) or PLACEHOLDER in json.dumps(entry),
+            revision=entry.get("revision"),
+            extra_body=entry.get("extra_body"),
         )
     return specs
 
@@ -165,6 +169,8 @@ class OpenAICompatClient:
             kwargs["top_logprobs"] = request.top_logprobs
         if request.seed is not None:
             kwargs["seed"] = request.seed
+        if self.spec.extra_body:
+            kwargs["extra_body"] = self.spec.extra_body
         resp = await self._client.chat.completions.create(**kwargs)
         choice = resp.choices[0]
         tool_calls = [

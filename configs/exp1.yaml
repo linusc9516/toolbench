@@ -2,7 +2,7 @@
 # any of task.k_options, tool.accuracy, tool.state_accuracy, or (for a family with a difficulty knob) both of
 # task.difficulty and tuning.target_base_accuracy, are null. Counts are placeholders until the pre-registration (analysis.yaml).
 run_id: exp1
-models: [open_weight_tbd, api_tbd]
+models: [qwen3_8_27b, api_tbd]
 
 task:
   family: arithmetic           # arithmetic | arithmetic_v2 | mmlu (open decision 7); `families` below adds settings

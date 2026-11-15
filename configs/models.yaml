@@ -9,15 +9,17 @@ models:
     logprobs: true
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
-  open_weight_tbd:
-    provider: openai_compatible      # vLLM on RunPod; the probe needs logprobs
-    model_id: TODO
-    base_url: TODO
+  qwen3_8_27b:
+    provider: openai_compatible      # vLLM on RunPod; GPU time is billed by RunPod, not per token
+    model_id: Qwen/Qwen3.8-27B
+    revision: 37561816e66b5b9153b1b64c10968c18c1e6f4a0   # Hugging Face commit; serve exactly this
+    base_url: TODO                   # the pod's vLLM endpoint, set when the pod is up
     api_key_env: VLLM_ENDPOINT_KEY
     logprobs: true
-    price_in_per_mtok: 1.00
-    price_out_per_mtok: 1.00
-    placeholder: true
+    extra_body:
+      chat_template_kwargs: {enable_thinking: false}   # thinks by default; thinking would put the answer after the probe's first token
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
   api_tbd:
     provider: openai_compatible      # hosted API; stated confidence only unless it returns logprobs
     model_id: TODO
