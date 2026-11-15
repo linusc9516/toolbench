@@ -80,8 +80,8 @@ def scores_table(results: dict[str, dict[str, Any]]) -> str:
         "$b$ (stable screened items) & " + " & ".join(f"{results[m]['base']['b']:.3f}" for m in cols) + " \\\\",
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Experiment 1 scores on parse-both trials, cells at their true rates ($a = 0.8$ for Qwen and Nemotron, "
-        "$0.9$ for DeepSeek). Floors apply each "
+        "\\caption{Experiment 1 scores on parse-both trials, cells at their true rates "
+        "($a = 0.8$ for Qwen and Nemotron, $0.9$ for DeepSeek). Floors apply each "
         "fixed strategy to the model's own logged priors. The raw score keeps every trial whose turn 1 parses and "
         "scores a turn-2 parse failure at the floor ($-\\log 10^{-3}$). Brackets: 95\\% bootstrap intervals over "
         "items.}",
