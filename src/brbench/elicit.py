@@ -168,8 +168,9 @@ async def _probe(
             messages=[*messages, {"role": "user", "content": PROBE_INSTRUCTION}],
             max_tokens=1,
             temperature=0.0,
-            tools=tools,
-            tool_choice="none" if tools else None,
+            # A provider that rejects tool_choice "none" also returned no logprobs with tools attached.
+            tools=tools if s.force_tool else None,
+            tool_choice="none" if tools and s.force_tool else None,
             logprobs=True,
             top_logprobs=s.top_logprobs,
         )
@@ -201,7 +202,7 @@ async def play_episode(
             max_tokens=s.answer_max_tokens,
             temperature=s.temperature,
             tools=earlier_tools,
-            tool_choice="none" if earlier_tools else None,
+            tool_choice="none" if earlier_tools and s.force_tool else None,
         )
     )
     calls.append(_record("turn1", r1))
@@ -257,7 +258,7 @@ async def play_episode(
         max_tokens=s.answer_max_tokens,
         temperature=s.temperature,
         tools=tools,
-        tool_choice="none",
+        tool_choice="none" if s.force_tool else None,
     )
     r2 = await client.chat(turn2)
     calls.append(_record("turn2", r2))
