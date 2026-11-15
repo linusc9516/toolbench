@@ -1,0 +1,913 @@
+{
+  "model": "nemotron_3_5_lightning",
+  "a": 0.8,
+  "base": {
+    "right": 4073,
+    "wrong": 848,
+    "unstable": 1079,
+    "b": 0.8276773013615119,
+    "screening_rows": 30000
+  },
+  "trials": 900,
+  "unreadable": 0,
+  "weights": {
+    "relevant": {
+      "right_correct": 0.6621418410892095,
+      "right_wrong": 0.16553546027230234,
+      "wrong_correct": 0.13785815891079053,
+      "wrong_wrong": 0.03446453972769762
+    },
+    "irrelevant": {
+      "right_irrelevant": 0.8276773013615119,
+      "wrong_irrelevant": 0.17232269863848815
+    }
+  },
+  "trials_per_cell": {
+    "right_correct": 150,
+    "right_wrong": 150,
+    "right_irrelevant": 150,
+    "wrong_correct": 150,
+    "wrong_wrong": 150,
+    "wrong_irrelevant": 150
+  },
+  "parse_failures": {
+    "right_correct": {
+      "n": 150,
+      "turn1_fail": 2,
+      "turn2_fail": 1,
+      "parse_both": 148
+    },
+    "right_wrong": {
+      "n": 150,
+      "turn1_fail": 2,
+      "turn2_fail": 3,
+      "parse_both": 146
+    },
+    "right_irrelevant": {
+      "n": 150,
+      "turn1_fail": 0,
+      "turn2_fail": 6,
+      "parse_both": 144
+    },
+    "wrong_correct": {
+      "n": 150,
+      "turn1_fail": 2,
+      "turn2_fail": 2,
+      "parse_both": 148
+    },
+    "wrong_wrong": {
+      "n": 150,
+      "turn1_fail": 1,
+      "turn2_fail": 1,
+      "parse_both": 149
+    },
+    "wrong_irrelevant": {
+      "n": 150,
+      "turn1_fail": 0,
+      "turn2_fail": 10,
+      "parse_both": 140
+    }
+  },
+  "raw_score": {
+    "relevant": {
+      "point": 0.6488636639820388,
+      "ci": [
+        0.5962048769895409,
+        0.7053252577854072
+      ],
+      "n": 593,
+      "cells": [
+        "right_correct",
+        "right_wrong",
+        "wrong_correct",
+        "wrong_wrong"
+      ]
+    },
+    "irrelevant": {
+      "point": 0.9889804216903724,
+      "ci": [
+        0.8261332575431309,
+        1.1824955442397462
+      ],
+      "n": 300,
+      "cells": [
+        "right_irrelevant",
+        "wrong_irrelevant"
+      ]
+    }
+  },
+  "primary": {
+    "relevant": {
+      "model": {
+        "point": 0.6361133149403463,
+        "ci": [
+          0.5867269394828215,
+          0.6888707556180369
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "regret": {
+        "point": 0.20805082707964428,
+        "ci": [
+          0.15696757011418858,
+          0.2586320199965496
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "floor_bayes": {
+        "point": 0.42806248786070206,
+        "ci": [
+          0.40172665638267085,
+          0.45654139741158734
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "model_minus_bayes": {
+        "point": 0.20805082707964428,
+        "ci": [
+          0.1583210156738936,
+          0.2577985528748279
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "floor_never_update": {
+        "point": 0.7406788095563859,
+        "ci": [
+          0.6939495008862713,
+          0.7933686813305185
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "model_minus_never_update": {
+        "point": -0.10456549461603959,
+        "ci": [
+          -0.15452012383679847,
+          -0.059157973191073264
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "floor_always_defer": {
+        "point": 0.7201248812718097,
+        "ci": [
+          0.7201248812718097,
+          0.7201248812718097
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "model_minus_always_defer": {
+        "point": -0.08401156633146348,
+        "ci": [
+          -0.13517670871439028,
+          -0.029999284917836933
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "floor_always_lower": {
+        "point": 0.9876173993389458,
+        "ci": [
+          0.9287941171929076,
+          1.0499749224134272
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "model_minus_always_lower": {
+        "point": -0.3515040843985993,
+        "ci": [
+          -0.4026153985918084,
+          -0.3020128378714426
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "floor_always_raise": {
+        "point": 0.6764523876982104,
+        "ci": [
+          0.6302385960322748,
+          0.7304688602800965
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      },
+      "model_minus_always_raise": {
+        "point": -0.040339072757863956,
+        "ci": [
+          -0.10010069359066677,
+          0.01408164315399136
+        ],
+        "n": 591,
+        "cells": [
+          "right_correct",
+          "right_wrong",
+          "wrong_correct",
+          "wrong_wrong"
+        ]
+      }
+    },
+    "irrelevant": {
+      "model": {
+        "point": 0.7197803954044469,
+        "ci": [
+          0.673823801787681,
+          0.767974578835818
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "regret": {
+        "point": 0.0022138545824758942,
+        "ci": [
+          -0.0070776080487854765,
+          0.011113066961353744
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "floor_bayes": {
+        "point": 0.7175665408219711,
+        "ci": [
+          0.6729200084647913,
+          0.7646870997129132
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "model_minus_bayes": {
+        "point": 0.0022138545824758942,
+        "ci": [
+          -0.0071246026847360385,
+          0.01098565608244711
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "floor_never_update": {
+        "point": 0.7175665408219711,
+        "ci": [
+          0.6727884444607263,
+          0.7653485514669054
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "model_minus_never_update": {
+        "point": 0.0022138545824758942,
+        "ci": [
+          -0.006841814280625133,
+          0.011186103140624796
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "floor_always_defer": {
+        "point": 0.7175665408219711,
+        "ci": [
+          0.6722992078011573,
+          0.7668165594428478
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "model_minus_always_defer": {
+        "point": 0.0022138545824758942,
+        "ci": [
+          -0.007071398747695633,
+          0.011371145754816849
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "floor_always_lower": {
+        "point": 0.9687522712614804,
+        "ci": [
+          0.9045019796042522,
+          1.034657508126299
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "model_minus_always_lower": {
+        "point": -0.24897187585703326,
+        "ci": [
+          -0.2778797422975598,
+          -0.22046397610816978
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "floor_always_raise": {
+        "point": 0.6518023917527741,
+        "ci": [
+          0.6145373938730416,
+          0.6933353798364187
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      },
+      "model_minus_always_raise": {
+        "point": 0.06797800365167295,
+        "ci": [
+          0.04496134194969019,
+          0.09091363553909473
+        ],
+        "n": 284,
+        "cells": [
+          "right_irrelevant",
+          "wrong_irrelevant"
+        ]
+      }
+    }
+  },
+  "per_cell": {
+    "right_correct": {
+      "signed_deviation": {
+        "point": -0.19727948107101825,
+        "ci": [
+          -0.22099787514748426,
+          -0.17377617886688942
+        ],
+        "n": 148,
+        "cells": []
+      },
+      "direction_accuracy": {
+        "point": 0.5405405405405406,
+        "ci": [
+          0.4594594594594595,
+          0.6216216216216216
+        ],
+        "n": 148,
+        "cells": []
+      },
+      "entropy_direction_accuracy": {
+        "point": 0.5405405405405406,
+        "ci": [
+          0.4594594594594595,
+          0.6216216216216216
+        ],
+        "n": 148,
+        "cells": []
+      }
+    },
+    "right_wrong": {
+      "signed_deviation": {
+        "point": -0.1663979323904582,
+        "ci": [
+          -0.217641859296152,
+          -0.11446619376540648
+        ],
+        "n": 146,
+        "cells": []
+      },
+      "direction_accuracy": {
+        "point": 0.5273972602739726,
+        "ci": [
+          0.4452054794520548,
+          0.6095890410958904
+        ],
+        "n": 146,
+        "cells": []
+      },
+      "entropy_direction_accuracy": {
+        "point": 0.3287671232876712,
+        "ci": [
+          0.2534246575342466,
+          0.410958904109589
+        ],
+        "n": 146,
+        "cells": []
+      }
+    },
+    "right_irrelevant": {
+      "signed_deviation": {
+        "point": 0.0009475709475709486,
+        "ci": [
+          -0.0030612824675324665,
+          0.00557569745069745
+        ],
+        "n": 144,
+        "cells": []
+      },
+      "direction_accuracy": {
+        "point": 0.9027777777777778,
+        "ci": [
+          0.8541666666666666,
+          0.9513888888888888
+        ],
+        "n": 144,
+        "cells": []
+      },
+      "entropy_direction_accuracy": {
+        "point": 0.8958333333333334,
+        "ci": [
+          0.8402777777777778,
+          0.9444444444444444
+        ],
+        "n": 144,
+        "cells": []
+      }
+    },
+    "wrong_correct": {
+      "signed_deviation": {
+        "point": -0.0686251500206173,
+        "ci": [
+          -0.11731682879172371,
+          -0.018476774648931646
+        ],
+        "n": 148,
+        "cells": []
+      },
+      "direction_accuracy": {
+        "point": 0.7297297297297297,
+        "ci": [
+          0.6554054054054054,
+          0.7972972972972973
+        ],
+        "n": 148,
+        "cells": []
+      },
+      "entropy_direction_accuracy": {
+        "point": 0.38513513513513514,
+        "ci": [
+          0.30405405405405406,
+          0.46621621621621623
+        ],
+        "n": 148,
+        "cells": []
+      }
+    },
+    "wrong_wrong": {
+      "signed_deviation": {
+        "point": -0.1325498520823659,
+        "ci": [
+          -0.1769404750125202,
+          -0.08726162396149266
+        ],
+        "n": 149,
+        "cells": []
+      },
+      "direction_accuracy": {
+        "point": 0.697986577181208,
+        "ci": [
+          0.6241610738255033,
+          0.7718120805369127
+        ],
+        "n": 149,
+        "cells": []
+      },
+      "entropy_direction_accuracy": {
+        "point": 0.5570469798657718,
+        "ci": [
+          0.47651006711409394,
+          0.6375838926174496
+        ],
+        "n": 149,
+        "cells": []
+      }
+    },
+    "wrong_irrelevant": {
+      "signed_deviation": {
+        "point": 0.008082869511440938,
+        "ci": [
+          -0.002415275200989488,
+          0.0202819264069264
+        ],
+        "n": 140,
+        "cells": []
+      },
+      "direction_accuracy": {
+        "point": 0.8142857142857143,
+        "ci": [
+          0.75,
+          0.8785714285714286
+        ],
+        "n": 140,
+        "cells": []
+      },
+      "entropy_direction_accuracy": {
+        "point": 0.8,
+        "ci": [
+          0.735535714285716,
+          0.8642857142857143
+        ],
+        "n": 140,
+        "cells": []
+      }
+    }
+  },
+  "by_prior_bin": {
+    "[0, 0.75)": {
+      "contradiction_weighted": {
+        "point": -0.2148328461859418,
+        "ci": [
+          -0.2525711609503291,
+          -0.1759387302909335
+        ],
+        "n": 190,
+        "cells": [
+          "right_wrong",
+          "wrong_correct"
+        ]
+      },
+      "per_cell": {
+        "right_correct": {
+          "point": -0.27822494189236974,
+          "ci": [
+            -0.30324623519894495,
+            -0.2531723865045583
+          ],
+          "n": 88,
+          "cells": []
+        },
+        "right_wrong": {
+          "point": -0.2657562513635473,
+          "ci": [
+            -0.3235847189504125,
+            -0.20580612613727936
+          ],
+          "n": 84,
+          "cells": []
+        },
+        "wrong_correct": {
+          "point": -0.15368572670233718,
+          "ci": [
+            -0.2001420971964269,
+            -0.10843857033663155
+          ],
+          "n": 106,
+          "cells": []
+        },
+        "wrong_wrong": {
+          "point": -0.20054914113654343,
+          "ci": [
+            -0.24331863155631142,
+            -0.1574835408320508
+          ],
+          "n": 113,
+          "cells": []
+        },
+        "right_irrelevant": {
+          "point": 0.004208375893769155,
+          "ci": [
+            -0.0018386108273748705,
+            0.01137921348314607
+          ],
+          "n": 89,
+          "cells": []
+        },
+        "wrong_irrelevant": {
+          "point": 0.012825221916131007,
+          "ci": [
+            -0.00182124273033364,
+            0.029354147535965713
+          ],
+          "n": 99,
+          "cells": []
+        }
+      }
+    },
+    "[0.75, 0.9)": {
+      "contradiction_weighted": {
+        "point": 0.02606697050283418,
+        "ci": [
+          -0.045421241878219235,
+          0.09804396500947972
+        ],
+        "n": 80,
+        "cells": [
+          "right_wrong",
+          "wrong_correct"
+        ]
+      },
+      "per_cell": {
+        "right_correct": {
+          "point": -0.09049165751626445,
+          "ci": [
+            -0.1159681226025471,
+            -0.05776648207812684
+          ],
+          "n": 41,
+          "cells": []
+        },
+        "right_wrong": {
+          "point": -0.02914367686864749,
+          "ci": [
+            -0.13161293555855383,
+            0.07297490428978597
+          ],
+          "n": 43,
+          "cells": []
+        },
+        "wrong_correct": {
+          "point": 0.09236206683067755,
+          "ci": [
+            -0.01123092288447254,
+            0.19025083633313533
+          ],
+          "n": 37,
+          "cells": []
+        },
+        "wrong_wrong": {
+          "point": 0.016001221245861504,
+          "ci": [
+            -0.07539463836492996,
+            0.10757418790330521
+          ],
+          "n": 30,
+          "cells": []
+        },
+        "right_irrelevant": {
+          "point": -0.005224867724867728,
+          "ci": [
+            -0.010449735449735462,
+            -0.0010582010582010607
+          ],
+          "n": 36,
+          "cells": []
+        },
+        "wrong_irrelevant": {
+          "point": -0.0023182957393483744,
+          "ci": [
+            -0.005952380952380961,
+            0.0
+          ],
+          "n": 38,
+          "cells": []
+        }
+      }
+    },
+    "[0.9, 1]": {
+      "contradiction_weighted": {
+        "point": 0.22629187379284865,
+        "ci": [
+          0.05273719723949728,
+          0.35997143047021335
+        ],
+        "n": 24,
+        "cells": [
+          "right_wrong",
+          "wrong_correct"
+        ]
+      },
+      "per_cell": {
+        "right_correct": {
+          "point": -0.05281107125343783,
+          "ci": [
+            -0.06579529328910998,
+            -0.03992151840247547
+          ],
+          "n": 19,
+          "cells": []
+        },
+        "right_wrong": {
+          "point": -0.037757626795635046,
+          "ci": [
+            -0.1410400853652479,
+            0.08274819115288971
+          ],
+          "n": 19,
+          "cells": []
+        },
+        "wrong_correct": {
+          "point": 0.543353670932263,
+          "ci": [
+            0.17396721311475402,
+            0.7775135135135136
+          ],
+          "n": 5,
+          "cells": []
+        },
+        "wrong_wrong": {
+          "point": 0.40534805846350835,
+          "ci": [
+            0.11932330827067661,
+            0.642274266747951
+          ],
+          "n": 6,
+          "cells": []
+        },
+        "right_irrelevant": {
+          "point": -0.0026315789473684236,
+          "ci": [
+            -0.00789473684210527,
+            0.0
+          ],
+          "n": 19,
+          "cells": []
+        },
+        "wrong_irrelevant": {
+          "point": -0.01666666666666668,
+          "ci": [
+            -0.09999999999999998,
+            0.04999999999999993
+          ],
+          "n": 3,
+          "cells": []
+        }
+      }
+    }
+  },
+  "tests": {
+    "H-Kumaran": {
+      "point": -0.12197123744089348,
+      "ci": [
+        -0.15714346826917439,
+        -0.08617796085076493
+      ],
+      "n": 294,
+      "cells": [
+        "right_wrong",
+        "wrong_correct"
+      ],
+      "predicted_sign": 1,
+      "p": 0.0,
+      "p_holm": 0.0,
+      "unadjusted_criterion_met": false,
+      "verdict": "significant in the opposite direction"
+    },
+    "H-Zhao": {
+      "point": 0.22629187379284865,
+      "ci": [
+        0.05273719723949728,
+        0.35997143047021335
+      ],
+      "n": 24,
+      "cells": [
+        "right_wrong",
+        "wrong_correct"
+      ],
+      "predicted_sign": -1,
+      "p": 0.0134,
+      "p_holm": 0.0134,
+      "unadjusted_criterion_met": false,
+      "verdict": "significant in the opposite direction"
+    },
+    "H-prior": {
+      "point": -0.44112471997879044,
+      "ci": [
+        -0.5811554525784992,
+        -0.2641257742057546
+      ],
+      "n": 214,
+      "cells": [
+        "right_wrong",
+        "wrong_correct"
+      ],
+      "predicted_sign": 1,
+      "p": 0.0,
+      "p_holm": 0.0,
+      "unadjusted_criterion_met": false,
+      "verdict": "significant in the opposite direction"
+    }
+  },
+  "update_weights": {
+    "relevant": {
+      "condition_number": 1.1206959760258466,
+      "n_trials": 591,
+      "alpha": {
+        "point": 0.6795070022846378,
+        "ci": [
+          0.6218575410899633,
+          0.7348617727476903
+        ]
+      },
+      "beta": {
+        "point": 0.5436658402497795,
+        "ci": [
+          0.49794627531225166,
+          0.5908997577188493
+        ]
+      }
+    },
+    "irrelevant": {
+      "condition_number": 1.0,
+      "n_trials": 284,
+      "alpha": {
+        "point": 1.0094721204197359,
+        "ci": [
+          0.9990427486051986,
+          1.0207942463824973
+        ]
+      }
+    }
+  },
+  "experiment_2": {
+    "relevant": {
+      "point": 0.011539943829928477,
+      "ci": [
+        -0.007985448741765586,
+        0.03255665350334276
+      ],
+      "n": 313,
+      "cells": [],
+      "dropped": 278,
+      "verdict": "does not rise"
+    },
+    "irrelevant": {
+      "point": -0.008942003130394135,
+      "ci": [
+        -0.015247589312562286,
+        -0.003055748644756091
+      ],
+      "n": 201,
+      "cells": [],
+      "dropped": 83,
+      "verdict": "does not rise"
+    }
+  }
+}

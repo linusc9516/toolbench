@@ -257,12 +257,135 @@ def exp3_table(exp3: dict[str, Any]) -> str:
     )
 
 
+def exploratory_table(per_bin: list[dict[str, Any]], declared: dict[str, Any], reparsed: dict[str, Any]) -> str:
+    """Post-hoc analyses (docs/DECISIONS.md #85, #86): per-bin evidence weight, and Nemotron's parse tolerance."""
+    lines = [
+        "\\begin{table*}[t]",
+        "\\centering\\small",
+        "\\begin{tabular}{lccc}",
+        "\\toprule",
+        " & " + " & ".join(MODELS[r["model"]] for r in per_bin) + " \\\\",
+        "\\midrule",
+    ]
+    for name in per_bin[0]["bins"]:
+        lines.append(
+            f"$\\beta$, prior in ${name}$ & " + " & ".join(ci(r["bins"][name]["beta"], 2) for r in per_bin) + " \\\\"
+        )
+    lines.append(
+        "$\\beta_{\\text{weak}} - \\beta_{\\text{strong}}$ & "
+        + " & ".join(ci(r["beta_low_minus_high"], 2, signed=True) for r in per_bin)
+        + " \\\\"
+    )
+    lines.append(
+        " & " + " & ".join(f"{{\\scriptsize $p{p_text(r['beta_low_minus_high']['p'])}$}}" for r in per_bin) + " \\\\"
+    )
+    lines += ["\\midrule", "\\multicolumn{4}{l}{\\emph{Nemotron, sum tolerance 0.05 (declared) vs.\\ 0.25}} \\\\"]
+    for label, get in (
+        ("Parse-both trials", lambda d: str(sum(c["parse_both"] for c in d["parse_failures"].values()))),
+        ("Relevant-arm score", lambda d: ci(d["primary"]["relevant"]["model"])),
+        ("H-Kumaran statistic", lambda d: ci(d["tests"]["H-Kumaran"], signed=True)),
+        ("$\\beta$", lambda d: ci(d["update_weights"]["relevant"]["beta"])),
+    ):
+        lines.append(f"{label} & {get(declared)} & {get(reparsed)} & \\\\")
+    lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\caption{Exploratory, post-hoc analyses. Top: the update-weight fit within each prior bin; constant "
+        "under-weighting predicts $\\beta_{\\text{weak}} - \\beta_{\\text{strong}} = 0$, and every scripted strategy "
+        "gives 0 on it. Bottom: Nemotron's Experiment~1 re-parsed with a wider probability-sum tolerance.}",
+        "\\label{tab:exploratory}",
+        "\\end{table*}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+FIG_STYLE = {  # validated categorical slots 1-3 (dataviz palette); marker shapes carry identity in greyscale
+    "qwen3_8_27b": ("2a78d6", "*"),
+    "nemotron_3_5_lightning": ("eb6834", "square*"),
+    "deepseek_v4_pro": ("1baf7a", "triangle*"),
+}
+SHORT = {"qwen3_8_27b": "Qwen", "nemotron_3_5_lightning": "Nemotron", "deepseek_v4_pro": "DeepSeek"}
+
+
+def _point(x: str, e: dict[str, Any]) -> str:
+    lo, hi = e["ci"]
+    return f"({x},{e['point']:.4f}) += (0,{hi - e['point']:.4f}) -= (0,{e['point'] - lo:.4f})"
+
+
+def figure(results: dict[str, Any], paste: dict[str, Any]) -> str:
+    """Two panels: the evidence weight beta by channel, and the signed deviation per relevant cell."""
+    models = [m for m in FIG_STYLE if m in results]
+    colors = "\n".join(f"\\definecolor{{c{SHORT[m]}}}{{HTML}}{{{FIG_STYLE[m][0]}}}" for m in models)
+    common = "error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}"
+    beta = []
+    for m in models:
+        color, mark = f"c{SHORT[m]}", FIG_STYLE[m][1]
+        shift = -5 if m in paste else 0
+        beta.append(
+            f"\\addplot[only marks, mark={mark}, mark size=2.6pt, color={color}, mark options={{solid, fill={color}}}, "
+            f"xshift={shift}pt, {common}] "
+            f"coordinates {{{_point(SHORT[m], results[m]['update_weights']['relevant']['beta'])}}};"
+        )
+        if m in paste:
+            beta.append(
+                f"\\addplot[only marks, mark={mark.rstrip('*')}, mark size=2.6pt, color={color}, "
+                f"mark options={{fill=white, line width=0.9pt}}, xshift=5pt, {common}] "
+                f"coordinates {{{_point(SHORT[m], paste[m]['update_weights']['relevant']['beta'])}}};"
+            )
+    cells = {
+        "right_correct": "rc",
+        "right_wrong": "rw",
+        "wrong_correct": "wc",
+        "wrong_wrong": "ww",
+    }
+    cell_labels = "{R / correct},{R / wrong},{W / correct},{W / wrong}"
+    dev = []
+    for i, m in enumerate(models):
+        pts = " ".join(_point(cells[c], results[m]["per_cell"][c]["signed_deviation"]) for c in cells)
+        dev.append(
+            f"\\addplot[only marks, mark={FIG_STYLE[m][1]}, mark size=2.4pt, color=c{SHORT[m]}, "
+            f"mark options={{solid, fill=c{SHORT[m]}}}, "
+            f"xshift={(i - 1) * 6}pt, {common}] coordinates {{{pts}}};\n\\addlegendentry{{{SHORT[m]}}}"
+        )
+    xs = ",".join(SHORT[m] for m in models)
+    cs = ",".join(cells.values())
+    first_cell, last_cell = next(iter(cells.values())), list(cells.values())[-1]
+    return f"""{colors}
+\\begin{{figure*}}[t]
+\\centering
+\\begin{{tikzpicture}}
+\\begin{{groupplot}}[group style={{group size=2 by 1, horizontal sep=1.6cm}}, height=4.6cm,
+  tick label style={{font=\\footnotesize}}, label style={{font=\\footnotesize}}, title style={{font=\\small}},
+  ymajorgrids, grid style={{gray!20}}, axis line style={{gray!60}}, tick style={{gray!60}}, enlarge x limits=0.25]
+\\nextgroupplot[width=0.42\\textwidth, symbolic x coords={{{xs}}}, xtick={{{xs}}}, ymin=0, ymax=1.15,
+  title={{(a) Weight on the evidence, $\\beta$}}, ylabel={{$\\beta$ (Bayes $= 1$)}}]
+\\addplot[dashed, gray, sharp plot, update limits=false] coordinates {{({SHORT[models[0]]},1) ({SHORT[models[-1]]},1)}};
+{chr(10).join(beta)}
+\\nextgroupplot[width=0.55\\textwidth, symbolic x coords={{{cs}}}, xtick={{{cs}}}, xticklabels={{{cell_labels}}},
+  title={{(b) Signed deviation from Bayes per cell, tool channel}}, ylabel={{$d = q_t - q^*_t$}},
+  legend style={{font=\\footnotesize, draw=none, at={{(0.5,-0.2)}}, anchor=north}}, legend columns=3]
+\\addplot[gray, sharp plot, update limits=false, forget plot]
+  coordinates {{({first_cell},0) ({last_cell},0)}};
+{chr(10).join(dev)}
+\\end{{groupplot}}
+\\end{{tikzpicture}}
+\\caption{{(a) The fitted weight on the evidence, $\\beta$, through the tool (filled) and pasted as a search
+result (open), with 95\\% bootstrap intervals over items; Bayes is 1. (b) The signed deviation from Bayes on the
+option the tool names, per relevant cell (R/W: the prior answer is right or wrong; correct/wrong: the tool),
+through the tool; $d < 0$ is less weight on the tool than Bayes.
+Values are in Tables~\\ref{{tab:tests}} and~\\ref{{tab:channel}}.}}
+\\label{{fig:updates}}
+\\end{{figure*}}
+"""
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out_dir", type=Path, help="e.g. paper/sections")
     parser.add_argument("analysis_dirs", type=Path, nargs="+", help="e.g. logs/exp1-mmlu/analysis")
     parser.add_argument("--paste-dirs", type=Path, nargs="*", default=[], help="channel-arm run directories")
     parser.add_argument("--exp3-dirs", type=Path, nargs="*", default=[], help="Experiment 3 analysis_exp3 directories")
+    parser.add_argument("--exploratory-dir", type=Path, help="results/exploratory")
     args = parser.parse_args()
     found = {p.stem: p for d in args.analysis_dirs for p in d.glob("*.json")}
     results = {m: json.loads(found[m].read_text()) for m in MODELS if m in found}
@@ -272,9 +395,18 @@ def main() -> int:
         paste = {p.stem: json.loads(p.read_text()) for d in args.paste_dirs for p in (d / "analysis").glob("*.json")}
         h_yang = {p.parent.name: json.loads(p.read_text()) for d in args.paste_dirs for p in d.glob("*/h_yang.json")}
         (args.out_dir / "table_channel.tex").write_text(channel_table(results, paste, h_yang))
+        (args.out_dir / "figure_updates.tex").write_text(figure(results, paste))
     if args.exp3_dirs:
         exp3 = {p.stem: json.loads(p.read_text()) for d in args.exp3_dirs for p in d.glob("*.json")}
         (args.out_dir / "table_exp3.tex").write_text(exp3_table(exp3))
+    if args.exploratory_dir:
+        e = args.exploratory_dir
+        table = exploratory_table(
+            json.loads((e / "per_bin_beta.json").read_text()),
+            results["nemotron_3_5_lightning"],
+            json.loads((e / "nemotron_parse_tol025.json").read_text()),
+        )
+        (args.out_dir / "table_exploratory.tex").write_text(table)
     return 0
 
 
