@@ -1,0 +1,104 @@
+{
+  "qwen3_8_27b": {
+    "off_grid_share": {
+      "right_correct": 0.649,
+      "right_wrong": 0.113,
+      "wrong_correct": 0.02,
+      "wrong_wrong": 0.243
+    },
+    "noisy_beta": {
+      "0.25": {
+        "alpha": 0.977,
+        "beta": 0.993,
+        "beta_ci": [
+          0.98,
+          1.006
+        ]
+      },
+      "0.5": {
+        "alpha": 0.892,
+        "beta": 1.007,
+        "beta_ci": [
+          0.986,
+          1.028
+        ]
+      },
+      "1.0": {
+        "alpha": 0.652,
+        "beta": 1.044,
+        "beta_ci": [
+          1.01,
+          1.078
+        ]
+      }
+    }
+  },
+  "nemotron_3_5_lightning": {
+    "off_grid_share": {
+      "right_correct": 0.282,
+      "right_wrong": 0.123,
+      "wrong_correct": 0.096,
+      "wrong_wrong": 0.139
+    },
+    "noisy_beta": {
+      "0.25": {
+        "alpha": 0.963,
+        "beta": 0.977,
+        "beta_ci": [
+          0.959,
+          0.995
+        ]
+      },
+      "0.5": {
+        "alpha": 0.869,
+        "beta": 0.988,
+        "beta_ci": [
+          0.962,
+          1.013
+        ]
+      },
+      "1.0": {
+        "alpha": 0.621,
+        "beta": 1.014,
+        "beta_ci": [
+          0.975,
+          1.052
+        ]
+      }
+    }
+  },
+  "deepseek_v4_pro": {
+    "off_grid_share": {
+      "right_correct": 0.847,
+      "right_wrong": 0.553,
+      "wrong_correct": 0.473,
+      "wrong_wrong": 0.5
+    },
+    "noisy_beta": {
+      "0.25": {
+        "alpha": 0.939,
+        "beta": 0.969,
+        "beta_ci": [
+          0.952,
+          0.985
+        ]
+      },
+      "0.5": {
+        "alpha": 0.861,
+        "beta": 0.98,
+        "beta_ci": [
+          0.959,
+          1.0
+        ]
+      },
+      "1.0": {
+        "alpha": 0.642,
+        "beta": 1.008,
+        "beta_ci": [
+          0.979,
+          1.036
+        ]
+      }
+    }
+  }
+}
