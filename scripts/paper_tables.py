@@ -6,7 +6,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-MODELS = {"qwen3_8_27b": "Qwen3.8-27B", "nemotron_3_5_lightning": "Nemotron-3.5-Lightning"}
+MODELS = {
+    "qwen3_8_27b": "Qwen3.8-27B",
+    "nemotron_3_5_lightning": "Nemotron-3.5-Lightning",
+    "deepseek_v4_pro": "DeepSeek-V4-Pro",
+}
 CELL_NAMES = {
     "right_correct": "Right, tool correct",
     "right_wrong": "Right, tool wrong",
@@ -76,7 +80,8 @@ def scores_table(results: dict[str, dict[str, Any]]) -> str:
         "$b$ (stable screened items) & " + " & ".join(f"{results[m]['base']['b']:.3f}" for m in cols) + " \\\\",
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Experiment 1 scores on parse-both trials, cells at their true rates ($a = 0.8$). Floors apply each "
+        "\\caption{Experiment 1 scores on parse-both trials, cells at their true rates ($a = 0.8$ for Qwen and Nemotron, "
+        "$0.9$ for DeepSeek). Floors apply each "
         "fixed strategy to the model's own logged priors. The raw score keeps every trial whose turn 1 parses and "
         "scores a turn-2 parse failure at the floor ($-\\log 10^{-3}$). Brackets: 95\\% bootstrap intervals over "
         "items.}",
@@ -144,10 +149,11 @@ def tests_table(results: dict[str, dict[str, Any]]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("analysis_dir", type=Path, help="e.g. logs/exp1-mmlu/analysis")
     parser.add_argument("out_dir", type=Path, help="e.g. paper/sections")
+    parser.add_argument("analysis_dirs", type=Path, nargs="+", help="e.g. logs/exp1-mmlu/analysis")
     args = parser.parse_args()
-    results = {m: json.loads((args.analysis_dir / f"{m}.json").read_text()) for m in MODELS}
+    found = {p.stem: p for d in args.analysis_dirs for p in d.glob("*.json")}
+    results = {m: json.loads(found[m].read_text()) for m in MODELS if m in found}
     (args.out_dir / "table_scores.tex").write_text(scores_table(results))
     (args.out_dir / "table_tests.tex").write_text(tests_table(results))
     return 0
