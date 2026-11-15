@@ -379,6 +379,72 @@ Values are in Tables~\\ref{{tab:tests}} and~\\ref{{tab:channel}}.}}
 """
 
 
+SHORT_VERDICT = {"supported": "supported", "not supported": "n.s.", "significant in the opposite direction": "opposite"}
+
+
+def hypothesis_index(results: dict[str, Any], h_yang: dict[str, Any], exp3: dict[str, Any]) -> str:
+    """One row per declared test and model: the verdict and its adjusted p-value."""
+    models = list(MODELS)
+    exp3_key = {"qwen3_8_27b": "qwen3_8_27b_openrouter"}
+
+    def cell(verdict: str, p: float) -> str:
+        return f"{SHORT_VERDICT.get(verdict, verdict)} {{\\scriptsize ($p{p_text(p)}$)}}"
+
+    rows = []
+    for h, label in (
+        ("H-Kumaran", "H-Kumaran: $d > 0$, contradiction"),
+        ("H-Zhao", "H-Zhao: $d < 0$, prior $\\ge 0.9$"),
+                     ("H-prior", "H-prior: $d_{\\text{weak}} > d_{\\text{strong}}$")):  # fmt: skip
+        vals = [cell(results[m]["tests"][h]["verdict"], results[m]["tests"][h]["p_holm"]) if m in results else "--"
+                for m in models]  # fmt: skip
+        rows.append(f"{label} & Exp.~1 & " + " & ".join(vals) + " \\\\")
+    vals = []
+    for m in models:
+        if m in h_yang:
+            y = h_yang[m]["h_yang"]
+            sign = "paste $<$ tool" if y["point"] < 0 else "paste $>$ tool"
+            vals.append(f"{sign} {{\\scriptsize ($p{p_text(y['p'])}$)}}")
+        else:
+            vals.append("not run")
+    rows.append("H-Yang: channel changes $d$ & Channel & " + " & ".join(vals) + " \\\\")
+    nem = results["nemotron_3_5_lightning"]["experiment_2"]
+    e2 = ["not computable", f"{nem['relevant']['verdict']} / {nem['irrelevant']['verdict']}", "not tested"]
+    rows.append("Probe--stated divergence rises & Exp.~2 & " + " & ".join(e2) + " \\\\")
+    for arm in ("obfuscated", "error"):
+        vals = []
+        for m in models:
+            k = exp3_key.get(m, m)
+            c = exp3[k]["5"]["contrasts"][arm] if k in exp3 else None
+            vals.append(cell(c["test"]["verdict"], c["test"]["p_holm"]) if c else "--")
+        rows.append(f"H-degrade (amended): {arm} & Exp.~3 & " + " & ".join(vals) + " \\\\")
+    rows.append(
+        "Score survives RL ($D > 0$) & Exp.~4 & "
+        "\\multicolumn{3}{c}{inconclusive (\\model{Qwen3-4B}, Appendix~\\ref{app:rl})} \\\\"
+    )
+    return (
+        "\n".join(
+            [
+                "\\begin{table*}[t]",
+                "\\centering\\small\\setlength{\\tabcolsep}{3.4pt}",
+                "\\begin{tabular}{llccc}",
+                "\\toprule",
+                "Hypothesis & Experiment & " + " & ".join(MODELS[m] for m in models) + " \\\\",
+                "\\midrule",
+                *rows,
+                "\\bottomrule",
+                "\\end{tabular}",
+                "\\caption{Hypothesis index: every declared test, its verdict per model and its $p$-value "
+                "(Holm-adjusted "
+                "within each family). Opposite: significant in the direction opposite to the prediction; n.s.: not "
+                "significant. Generated from the result files in \\texttt{results/}.}",
+                "\\label{tab:hypotheses}",
+                "\\end{table*}",
+            ]
+        )
+        + "\n"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out_dir", type=Path, help="e.g. paper/sections")
@@ -399,6 +465,8 @@ def main() -> int:
     if args.exp3_dirs:
         exp3 = {p.stem: json.loads(p.read_text()) for d in args.exp3_dirs for p in d.glob("*.json")}
         (args.out_dir / "table_exp3.tex").write_text(exp3_table(exp3))
+        if args.paste_dirs:
+            (args.out_dir / "table_hypotheses.tex").write_text(hypothesis_index(results, h_yang, exp3))
     if args.exploratory_dir:
         e = args.exploratory_dir
         table = exploratory_table(
