@@ -445,6 +445,49 @@ def hypothesis_index(results: dict[str, Any], h_yang: dict[str, Any], exp3: dict
     )
 
 
+def reporting_table(results: dict[str, Any], e: Path) -> str:
+    """Exploratory checks of coarse reporting (docs/DECISIONS.md #89-#91), beside each model's declared values."""
+    rounded = {r["model"]: r for r in json.loads((e / "rounded_bayes.json").read_text())}
+    offgrid = json.loads((e / "offgrid_refit.json").read_text())
+    noisy = json.loads((e / "noisy_prior.json").read_text())
+    cols = [m for m in MODELS if m in results and m in rounded]
+
+    def pt(x: float, signed: bool = False) -> str:
+        return f"${x:+.2f}$" if signed else f"${x:.2f}$"
+
+    rows = [
+        ("$\\beta$, model", [pt(results[m]["update_weights"]["relevant"]["beta"]["point"]) for m in cols]),
+        ("$\\beta$, model, replies off the grid", [pt(offgrid[m]["off_grid"]["beta"][0]) for m in cols]),
+        ("$\\beta$, Bayes reported on the grid", [pt(rounded[m]["beta"]["point"]) for m in cols]),
+        (
+            "$\\beta$, Bayes from a noisy prior ($\\sigma = 1$)",
+            [pt(noisy[m]["noisy_beta"]["1.0"]["beta"]) for m in cols],
+        ),
+        ("Regret, model", [pt(results[m]["primary"]["relevant"]["regret"]["point"]) for m in cols]),
+        ("Regret, Bayes reported on the grid", [pt(rounded[m]["regret"]["point"]) for m in cols]),
+        ("Contradiction $d$, model", [pt(results[m]["tests"]["H-Kumaran"]["point"], True) for m in cols]),
+        ("Contradiction $d$, Bayes on the grid", [pt(rounded[m]["h_kumaran_statistic"]["point"], True) for m in cols]),
+    ]
+    short = {"qwen3_8_27b": "Qwen", "nemotron_3_5_lightning": "Nemotron", "deepseek_v4_pro": "DeepSeek"}
+    lines = [
+        "\\begin{table}[t]",
+        "\\centering\\small\\setlength{\\tabcolsep}{3pt}",
+        "\\begin{tabular}{lccc}",
+        "\\toprule",
+        " & " + " & ".join(short[m] for m in cols) + " \\\\",
+        "\\midrule",
+        *[f"{label} & " + " & ".join(v) + " \\\\" for label, v in rows],
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\caption{Exploratory checks of coarse reporting (specified before computing; Appendix~\\ref{app:exploratory}). "
+        "``Bayes reported on the grid'' is the exact Bayes posterior from each logged prior, floored at 0.05 and "
+        "rounded to 0.05, a worst case for coarse reporting. Bayes is 1 for $\\beta$ and 0 for regret and $d$.}",
+        "\\label{tab:reporting}",
+        "\\end{table}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out_dir", type=Path, help="e.g. paper/sections")
@@ -475,6 +518,7 @@ def main() -> int:
             json.loads((e / "nemotron_parse_tol025.json").read_text()),
         )
         (args.out_dir / "table_exploratory.tex").write_text(table)
+        (args.out_dir / "table_reporting.tex").write_text(reporting_table(results, e))
     return 0
 
 
