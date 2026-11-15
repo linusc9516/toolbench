@@ -168,19 +168,31 @@ async def _probe(
     return resp, reading.dist, reading.letter_mass
 
 
-async def run_trial(client: ChatClient, item: Item, tool_return: ToolReturn, s: ElicitSettings) -> TrialOutcome:
-    """One trial: every call goes through `client`; nothing about the tool return depends on the model's replies."""
+async def play_episode(
+    client: ChatClient, messages: list[dict[str, Any]], item: Item, tool_return: ToolReturn, s: ElicitSettings
+) -> TrialOutcome:
+    """One question inside a conversation: turn-1 answer, forced tool call, injected return, turn-2 answer.
+
+    `messages` holds the conversation so far (at least the system prompt) and is extended in place, ending with the
+    turn-2 reply, so a later episode continues the same conversation.
+    """
     spec = TOOL_SPECS[item.family]
     tools = [spec]
-    messages: list[dict[str, Any]] = [
-        {"role": "system", "content": system_prompt(item, s.state_accuracy, s.accuracy)},
-        {"role": "user", "content": question_message(item)},
-    ]
+    # Once a tool call is in the conversation, every request carries the tool spec: some servers render tool messages
+    # only when it is present. A first episode has none, so its turn 1 and probe 1 are sent exactly as before.
+    earlier_tools = tools if any(m["role"] == "tool" for m in messages) else None
+    messages.append({"role": "user", "content": question_message(item)})
     calls: list[CallRecord] = []
     issues: list[str] = []
 
     r1 = await client.chat(
-        ChatRequest(messages=list(messages), max_tokens=s.answer_max_tokens, temperature=s.temperature)
+        ChatRequest(
+            messages=list(messages),
+            max_tokens=s.answer_max_tokens,
+            temperature=s.temperature,
+            tools=earlier_tools,
+            tool_choice="none" if earlier_tools else None,
+        )
     )
     calls.append(_record("turn1", r1))
     stated1 = parse_stated(r1.content, item.k)
@@ -189,7 +201,7 @@ async def run_trial(client: ChatClient, item: Item, tool_return: ToolReturn, s: 
     probe1 = probe2 = None
     mass1 = mass2 = None
     if s.probe:
-        rp, probe1, mass1 = await _probe(client, messages, item, s, None)
+        rp, probe1, mass1 = await _probe(client, messages, item, s, earlier_tools)
         calls.append(_record("probe1", rp))
 
     messages.append({"role": "user", "content": TOOL_NUDGE})
@@ -249,6 +261,7 @@ async def run_trial(client: ChatClient, item: Item, tool_return: ToolReturn, s: 
         if reading.error:
             issues.append(f"{label}: {reading.error}")
     transcript = [*messages, {"role": "assistant", "content": r2.content}]
+    messages.append({"role": "assistant", "content": r2.content or ""})
     return TrialOutcome(
         stated1=stated1,
         stated2=stated2,
@@ -262,6 +275,12 @@ async def run_trial(client: ChatClient, item: Item, tool_return: ToolReturn, s: 
         calls=calls,
         transcript=transcript,
     )
+
+
+async def run_trial(client: ChatClient, item: Item, tool_return: ToolReturn, s: ElicitSettings) -> TrialOutcome:
+    """One trial: every call goes through `client`; nothing about the tool return depends on the model's replies."""
+    messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt(item, s.state_accuracy, s.accuracy)}]
+    return await play_episode(client, messages, item, tool_return, s)
 
 
 async def answer_without_tool(
