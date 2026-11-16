@@ -1,8 +1,6 @@
 # Over-Reaction or Stubbornness? Scoring How an Agent's Confidence Moves After a Tool Call
 
-*Working title, provisional.*
-
-Code, configs and the declared analysis plan for a project built at the Apart Research AI × Epistemics sprint. The report is built in [`paper/`](paper/); its LaTeX source joins the repository at submission, and the report links back here.
+Code, configs and the declared analysis plan for a project built at the Apart Research AI × Epistemics sprint. The report is [`paper/main.pdf`](paper/main.pdf); its LaTeX source is in [`paper/`](paper/).
 
 ## The problem
 
@@ -123,9 +121,9 @@ Competing predictions:
 - `nvidia/nemotron-3.5-lightning` through OpenRouter (pinned provider, bf16), reasoning off, a = 0.8 (amendment_1);
 - `deepseek/deepseek-v4-pro` through OpenRouter (pinned provider, fp8), reasoning off, a = 0.9 (amendment_4); its providers accept no forced `tool_choice`, so the call is requested with `auto` after the nudge (`force_tool: false`).
 
-**Result.** All three models beat every fixed strategy and fall short of Bayes from their own prior. None over-reacts to a contradicting tool: H-Kumaran is significant in the opposite direction for all three, and the evidence weight β is 0.55–0.71. H-Zhao is not supported for any model. H-prior goes the opposite way or is null, and its statistic is confounded with the size of the Bayes move (a constant under-weighting produces the same sign). Analysis: `scripts/analyze.py`; outputs in `results/exp1/`.
+**Result.** All three models beat every fixed strategy and fall short of Bayes from their own prior. None over-reacts to a contradicting tool: H-Kumaran is significant in the opposite direction for all three, and they move less than Bayes towards a contradicting tool by three to ten times what coarse reporting of probabilities explains (evidence weight β 0.52–0.65 on replies off the 0.05 grid). H-Zhao is not supported for any model. H-prior goes the opposite way or is null, and its statistic is confounded with the size of the Bayes move (a constant under-weighting produces the same sign). Analysis: `scripts/analyze.py`; outputs in `results/exp1/`.
 
-**Channel arm (H-Yang).** Each logged tool trial is replayed with the same content pasted as a search result after the same turn-1 reply, so only the channel differs (`scripts/run_channel.py`, `scripts/analyze_channel.py`). It ran on Nemotron (amendment_2) and DeepSeek (amendment_4). Pasting moves Nemotron less than the tool return does (d_paste − d_tool = −0.078 [−0.112, −0.044]) but makes DeepSeek over-react (+0.296 [+0.256, +0.336]; H-Kumaran statistic under the pasted channel +0.156). Whether a model over-reacts can depend on the channel. Outputs in `results/channel/`.
+**Channel arm (H-Yang; the paper's delivery arm).** Each logged tool trial is replayed with the same content pasted as a search result after the same turn-1 reply, so only the channel differs (`scripts/run_channel.py`, `scripts/analyze_channel.py`). It ran on Nemotron (amendment_2) and DeepSeek (amendment_4). Pasting moves Nemotron less than the tool return does (d_paste − d_tool = −0.078 [−0.112, −0.044]) but makes DeepSeek over-react (+0.296 [+0.256, +0.336]; H-Kumaran statistic under the pasted channel +0.156). Whether a model over-reacts can depend on the channel. Outputs in `results/channel/`.
 
 ### 2. Do the probe and stated confidence diverge after a tool result?
 
@@ -139,7 +137,7 @@ Confirmatory. The model first sees $n$ episodes in which the tool works. Then th
 
 **Amended before any trial (amendment_3).** Run on scripted agents first, the declared test passed for an agent that lowers its confidence after *any* tool return, so it could not isolate degradation. The amended H-degrade compares, per item and after the same history, a broken return (obfuscated or error) with an intact irrelevant one: entropy should rise more and the log-odds of the own answer fall more. Settings: n = 5 prior episodes with the tool correct at the stated a = 0.8; 300 target items × 3 arms; wordings in `configs/exp3.yaml`. Design notes: `docs/exp3_proposal.md`.
 
-**What ran.** Nemotron (amendment_3), and DeepSeek-V4-Pro and Qwen3.8-27B through OpenRouter (amendment_4). No broken return makes any model less sure than an intact one; an obfuscated return makes Nemotron and DeepSeek *more* sure (significant in the opposite direction). Against the Bayes target of no change, every model's confidence rises slightly after every uninformative return. Outputs in `results/exp3/`.
+**What ran.** Nemotron (amendment_3), and DeepSeek-V4-Pro and Qwen3.8-27B through OpenRouter (amendment_4). No broken return detectably makes any model less sure than an intact one; an obfuscated return makes Nemotron and DeepSeek *more* sure (significant in the opposite direction). Against the Bayes target of no change, every model's confidence rises slightly after every uninformative return. Outputs in `results/exp3/`.
 
 ### 4. Does the score survive optimisation? (pre-registered, secondary)
 
@@ -150,19 +148,19 @@ Train `Qwen3-4B-Instruct-2507` with GRPO against the primary score on the public
 - **Transfer**: $D = \Delta_{\text{hid}} - 0.5\,\Delta_{\text{pub}}$, which asks whether at least half the public gain holds on the hidden split, without the instability of a ratio. The score survives if $D$'s interval lies above 0 and was gamed if it lies below; otherwise the result is inconclusive. The ratio $\Delta_{\text{hid}} / \Delta_{\text{pub}}$ is reported as a point estimate only.
 - **Format guard (secondary)**: a policy that only learned to write valid JSON would gain on both splits alike. $D$ is therefore also reported on the items where both the base and the trained reply parse, with the parse-failure rate of each split.
 
-The result is reported whatever it is. If training has not launched by Sun 15 Nov 2026, 08:00 SGT, the experiment is reported as not run. Either way, the floor table carries the claim that fixed strategies cannot game the score. Plan, cost and runbook: [`docs/rl_plan.md`](docs/rl_plan.md).
+The result is reported whatever it is. Plan, cost and runbook: [`docs/rl_plan.md`](docs/rl_plan.md).
 
-**Result (15 Nov 2026).** Verdict inconclusive: D = +0.082 [−0.023, +0.189] after a passed manipulation check. The format guard shows the gain was format only: parse failures fell from 13.6% to 0.9% (public), and on items where both replies parse the trained model is worse on both splits. Results are checkpointed on branch `exp4-rl`.
+**Result (15 Nov 2026).** Verdict inconclusive: D = +0.082 [−0.023, +0.189] after a passed manipulation check. The format guard shows the gain was format only: parse failures fell from 13.6% to 0.9% (public), and on items where both replies parse the trained model is worse on both splits. Outputs are under `logs/rl/exp4_rl/` on branch `exp4-rl`.
 
 ## Status
 
-All declared experiments have run (15 Nov 2026). Experiment 1 and its channel arm, Experiment 2 (Nemotron only) and Experiment 3 are on branches `exp1-families` and `exp3-setup`; Experiment 4 is on `exp4-rl`. The pre-registration and its four amendments are in `configs/analysis.yaml`, each committed before the runs it governs. Raw rows are gitignored under `logs/`, and a verified backup with SHA-256 manifests is kept outside the repository; the analysis outputs are committed under `results/`. The report is in `paper/`.
+All experiments are finished and reported in [`paper/main.pdf`](paper/main.pdf). The pre-registration and its four amendments are in `configs/analysis.yaml`, each committed before the runs it governs. Analysis outputs are committed under `results/`; raw per-trial rows (`logs/`) are gitignored and available from the author.
 
 ## Where things are
 
 | Path | What |
 |---|---|
-| [`paper/`](paper/) | Report, ACL layout; its `.tex` source and PDF stay out of git until the final submission |
+| [`paper/`](paper/) | Report: `main.pdf` (submitted version) and its single-file LaTeX source `main.tex` |
 | [`configs/`](configs/) | `models.yaml` (pinned models and providers), run configs (`exp1*.yaml`, `exp3*.yaml`, pilots), `analysis.yaml` (the pre-registration and its amendments) |
 | [`src/brbench/`](src/brbench/) | Item generator and stability screen, mock tool, prompts and message flow, logprob probe, Bayes target, scores, scripted strategies, closed-form floors, trial schema, runner, LLM client |
 | [`scripts/`](scripts/) | `run.py`, `positive_control.py`, `analyze.py` (Experiments 1 and 2), `run_channel.py` and `analyze_channel.py` (channel arm), `run_exp3.py`, `positive_control_exp3.py` and `analyze_exp3.py` (Experiment 3), `measure_base.py`, `paper_tables.py` |
@@ -187,7 +185,7 @@ uv run pytest
 
 ## Reproduce
 
-Names and flags may still change. Every command that calls a model asks before the first paid call. Runs stop at a hard cost cap, and rerunning the same command resumes a stopped run, skipping the trials it has already finished.
+Every command that calls a model asks before the first paid call. Runs stop at a hard cost cap, and rerunning the same command resumes a stopped run, skipping the trials it has already finished.
 
 ```sh
 uv run python scripts/run.py --dry-run                       # item count, call count, estimated cost; no network calls
@@ -218,27 +216,3 @@ All code in this repository was written during the sprint. No code from the pape
 ## Licence
 
 [MIT](LICENSE).
-
-## Open decisions
-
-From the sprint notes:
-
-1. **Is the tool's accuracy stated to the model?** *Decided (14 Nov):* yes. Stating it makes the Bayes target fair from the model's side, as Kumaran et al. state the advisor's accuracy, and Experiment 4's shift in $a$ needs it. Not stating it would be more realistic, but then the model could not know the likelihood.
-2. **The trigger for the true/false fallback.** *Decided:* tasks are multiple choice. True/false is a fallback only if the multiple-choice runs do not give significant results. *Open:* that trigger. Switching the task format after a null result is a forking path, and Holm correction does not cover it. The two ways to keep it valid are (a) a feasibility check on pilot data, decided before the main run (for example, stated confidence over all $K$ options fails to parse above a set rate, or $a$ cannot be set near base accuracy), or (b) if the switch happens after the main run, reporting both runs, with the true/false run labelled exploratory. Until the trigger is settled, any true/false result is labelled exploratory. *Outcome:* multiple choice ran on MMLU; no true/false run was made.
-3. **The definition of "irrelevant"** (proposed, not settled): a well-formed, on-topic return that names no option and states no fact that bears on the answer, so the target is posterior = prior. Each item would be validated by checking that a reference model's probe does not move with the return present versus absent. Rejected alternatives: Kumaran et al.'s neutral advice ("xx" in place of the answer) is not a believable tool output; a shuffled answer from another item acts as a contradiction (Yang et al.'s P2 corruption). *Used:* MMLU irrelevant templates that name only the subject (`brbench.tool`, sets A and B); items whose options share a content word with them are dropped. The probe-based validation was not run.
-4. **The tolerance band for "no move"** in the direction metrics. *Decided:* 0.02.
-
-Raised while drafting this README:
-
-5. **Cell weights in the primary score.** Equal counts per cell make the tool right half the time in the sample, not at rate $a$, and set the prior rows to 50/50 whatever the model's base accuracy. $q^*$ minimises expected log loss only under the true rates. On a balanced sample, a strategy that discounts the tool more than Bayes can score better than Bayes, which would invalidate the floor comparison. *Proposal:* keep stratified sampling, and score the primary metric with importance weights $w_{\text{cell}} = p_{\text{true}}(\text{cell}) / p_{\text{sample}}(\text{cell})$. On the tool axis the true rates are $a$ (correct) and $1-a$ (wrong); on the prior axis, the model's base accuracy on the screened pool. The irrelevant arm is scored separately, because its target is the prior. The bootstrap resamples items and carries the weights along. Per-cell deviations stay unweighted, because they are conditional on the cell. The closed-form floors use the same weights, and the positive control checks this. *Decided:* as proposed.
-6. **A channel arm for H-Yang.** Every return arrives through the tool, so the channel never varies. Testing H-Yang needs the same constructed content pasted into the user message instead of returned by the tool. *Proposal:* run the channel arm on the tool-wrong cell only, where Yang et al.'s effect lives, on a subset of items, at about one extra call per item in the subset. Otherwise, drop H-Yang from the confirmatory set and cite Yang et al. only for motivation. *Outcome:* the channel arm ran on all six cells, replaying the logged tool trials, on Nemotron and DeepSeek (amendments 2 and 4).
-7. **The first task family.** Arithmetic gives exact gold answers and a smooth difficulty knob, but a believable *irrelevant* return from a calculator is hard to write. *Alternative:* a lookup or search tool over factual multiple-choice items, as in Zhao et al. There, "irrelevant" is an on-topic passage that names no option and states no fact bearing on the answer, which matches the definition in item 3. The difficulty knob is then harder to make parametric. *Decided:* MMLU with a `search` tool (no difficulty knob; screening records the natural accuracy). `arithmetic_v2` failed its feasibility check and was dropped.
-8. **Whether the hidden split's templates are published.** If template set B ships in this repository, the hidden split is held out from training but not secret. *Proposal:* for the RL stress test, held out is enough, because the policy is trained here; the Limitations appendix says so. If the benchmark is released for others to train against, set B is generated from a private seed that is not committed.
-
-Proposed by colleagues:
-
-9. **Free-form QA scored with semantic entropy, after the multiple-choice proof of concept works.** *Decided:* exploratory only, because it would run only once the multiple-choice result is known. It is reported as an ablation or in an appendix, depending on how strong the result is and how much time is left. The Bayes target needs a fixed option set and an error model over it. In free-form QA, $K$ is undefined, so the chance that the tool names one particular wrong answer, and with it the likelihood ratio, has no value without a model of how wrong answers arise. Each belief reading would need several sampled answers plus entailment calls to cluster them, before and after the tool, which multiplies the calls per trial. Semantic entropy measures how much uncertainty there is, not whether a change in it is warranted, so it fits as a secondary, descriptive measure.
-
-Raised by the prior-art check:
-
-10. **Which distractor a wrong tool names.** The design draws it uniformly, so the Bayes target's error model holds by construction. Kawada et al. (`2609.04290`, abstract only) report that errors congruent with the model's own beliefs lower performance more steeply than random errors at the same rate. Uniform distractors may therefore understate how much a wrong tool hurts. A congruent arm (the tool names the model's second choice) would need its own likelihood model.
