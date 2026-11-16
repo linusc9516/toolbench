@@ -23,7 +23,7 @@
 \newcommand{\QW}{\model{Qwen}}
 \newcommand{\NM}{\model{Nemotron}}
 \newcommand{\DS}{\model{DeepSeek}}
-\newcommand{\para}[1]{\textbf{#1}\hspace{0.4em}}
+\newcommand{\para}[1]{\par\noindent\textbf{#1}\hspace{0.4em}}
 \newcommand{\todo}[1]{\textcolor{red}{TODO: #1}}
 
 \title{Over-Reaction or Stubbornness? Scoring How an Agent's Confidence Moves After a Tool Call\thanks{Research conducted at the \href{https://apartresearch.com/sprints/ai-x-epistemics-research-sprint-2026-11-13-to-2026-11-15}{AI $\times$ Epistemics Sprint} with Apart Research, November 2026.}}
@@ -304,7 +304,6 @@ This work is supported and funded by the Pathfinder Fellowship, a program run by
 \begin{itemize}
 \item \textbf{Code repository:} \url{https://github.com/linusc9516/toolbench} (configs, the declared analysis plan and its four amendments in \texttt{configs/analysis.yaml}, analysis and figure scripts).
 \item \textbf{Data:} raw per-trial logs (every model call, prompt and reply) are available from the author; analysis outputs are in \texttt{results/}.
-\item \textbf{Prior work and assets:} all code was written during the sprint, which opened on 13 November 2026 at 20:00 SGT. No code from the papers cited here is used; the forced-choice probe is written from the description in \citet{zhao2025}. MMLU is used under its MIT licence; \texttt{acl.sty} is the public ACL style file.
 \end{itemize}
 
 % ===== bibliography =====
