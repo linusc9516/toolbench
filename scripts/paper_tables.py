@@ -80,13 +80,13 @@ def scores_table(results: dict[str, dict[str, Any]]) -> str:
         "$b$ (stable screened items) & " + " & ".join(f"{results[m]['base']['b']:.3f}" for m in cols) + " \\\\",
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Every model beats every fixed strategy but none matches exact Bayes. "
-        "Experiment 1 scores on parse-both trials, cells at their true rates "
+        "\\caption{Full Experiment 1 scores (Table~\\ref{tab:scores}). "
+        "Scores on parse-both trials, cells at their true rates "
         "($a = 0.8$ for Qwen and Nemotron, $0.9$ for DeepSeek). Floors apply each "
         "fixed strategy to the model's own logged priors. The raw score keeps every trial whose turn 1 parses and "
         "scores a turn-2 parse failure at the floor ($-\\log 10^{-3}$). Brackets: 95\\% bootstrap intervals over "
         "items.}",
-        "\\label{tab:scores}",
+        "\\label{tab:scores-full}",
         "\\end{table*}",
     ]
     return "\n".join(lines) + "\n"
@@ -137,14 +137,100 @@ def tests_table(results: dict[str, dict[str, Any]]) -> str:
     lines += [
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Every model puts less weight than Bayes on a tool that contradicts a right answer. "
+        "\\caption{Full Experiment 1 tests and update weights (Table~\\ref{tab:tests}). "
         "$d = q_t - q^*_t$ on the option the tool names ($d > 0$: more weight "
         "on the tool than Bayes); on the irrelevant arm, on the turn-1 answer. H-Kumaran predicts $d > 0$ over the "
         "contradiction cells (true-rate weights); H-Zhao predicts $d < 0$ there when the stated prior is in "
         "$[0.9, 1]$; H-prior predicts that $d$ in the $[0, 0.75)$ bin exceeds $d$ in the $[0.9, 1]$ bin. "
         "n.s.: not significant after Holm.}",
-        "\\label{tab:tests}",
+        "\\label{tab:tests-full}",
         "\\end{table*}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+SHORT = {
+    "qwen3_8_27b": "Qwen",
+    "qwen3_8_27b_openrouter": "Qwen",
+    "nemotron_3_5_lightning": "Nemotron",
+    "deepseek_v4_pro": "DeepSeek",
+}
+
+
+def pt(e: dict[str, Any], digits: int = 3, signed: bool = False) -> str:
+    sign = "+" if signed else ""
+    return f"${e['point']:{sign}.{digits}f}$"
+
+
+def _compact_head(cols: list[str]) -> list[str]:
+    return [
+        "\\begin{table}[t]",
+        "\\centering\\small\\setlength{\\tabcolsep}{4pt}",
+        "\\begin{tabular}{l" + "c" * len(cols) + "}",
+        "\\toprule",
+        " & " + " & ".join(SHORT[m] for m in cols) + " \\\\",
+        "\\midrule",
+    ]
+
+
+def compact_scores_table(results: dict[str, dict[str, Any]]) -> str:
+    """Point estimates only; intervals and every floor are in the full table."""
+    cols = list(results)
+    fixed = [s for s in FLOORS if s != "bayes"]
+    best = {m: min(fixed, key=lambda s: results[m]["primary"]["relevant"][f"floor_{s}"]["point"]) for m in cols}
+    names = {FLOORS[best[m]].lower() for m in cols}
+    rel = {m: results[m]["primary"]["relevant"] for m in cols}
+    lines = _compact_head(cols)
+    lines += [
+        "Model & " + " & ".join(pt(rel[m]["model"]) for m in cols) + " \\\\",
+        "Bayes from own prior & " + " & ".join(pt(rel[m]["floor_bayes"]) for m in cols) + " \\\\",
+        "Best fixed strategy & " + " & ".join(pt(rel[m][f"floor_{best[m]}"]) for m in cols) + " \\\\",
+        "Regret & " + " & ".join(pt(rel[m]["regret"], signed=True) for m in cols) + " \\\\",
+        "\\midrule",
+        "Raw score & " + " & ".join(pt(results[m]["raw_score"]["relevant"]) for m in cols) + " \\\\",
+        "Parse-both trials & "
+        + " & ".join(f"{sum(c['parse_both'] for c in results[m]['parse_failures'].values())}" for m in cols)
+        + " \\\\",
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\caption{Every model beats every fixed strategy; none matches exact Bayes. "
+        "Experiment~1 log loss on the gold option (lower is better), parse-both trials, cells at their true rates"
+        + (f"; the best fixed strategy is {names.pop()}. " if len(names) == 1 else ". ")
+        + "Raw score: turn-2 parse failures scored at the floor. "
+        "Intervals and every floor: Table~\\ref{tab:scores-full}.}",
+        "\\label{tab:scores}",
+        "\\end{table}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def compact_tests_table(results: dict[str, dict[str, Any]]) -> str:
+    """Point estimate and verdict only; intervals, n, p and per-cell d are in the full table."""
+    cols = list(results)
+    short = {"supported": "supp.", "not supported": "n.s.", "significant in the opposite direction": "opp."}
+    lines = _compact_head(cols)
+    for h in ("H-Kumaran", "H-Zhao", "H-prior"):
+        tests = [results[m]["tests"][h] for m in cols]
+        cells = [f"{pt(t, signed=True)} {{\\scriptsize {short[t['verdict']]}}}" for t in tests]
+        lines.append(f"{h} & " + " & ".join(cells) + " \\\\")
+    lines += [
+        "\\midrule",
+        "$\\beta$ (evidence) & "
+        + " & ".join(pt(results[m]["update_weights"]["relevant"]["beta"], 2) for m in cols)
+        + " \\\\",
+        "$\\alpha$ (prior) & "
+        + " & ".join(pt(results[m]["update_weights"]["relevant"]["alpha"], 2) for m in cols)
+        + " \\\\",
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\caption{No model over-reacts to a contradicting tool, and all under-weight its evidence. "
+        "Top: each declared statistic on $d$, the deviation from Bayes on the named option over the contradiction "
+        "cells ($d > 0$: more weight on the tool than Bayes), with its Holm verdict against the prediction in "
+        "Section~\\ref{sec:eval} (opp.: significant in the opposite direction; n.s.: not significant). "
+        "Bottom: weights on the evidence ($\\beta$) and the prior ($\\alpha$); Bayes is 1. "
+        "Intervals and per-cell $d$: Table~\\ref{tab:tests-full}.}",
+        "\\label{tab:tests}",
+        "\\end{table}",
     ]
     return "\n".join(lines) + "\n"
 
@@ -192,12 +278,12 @@ def channel_table(tool: dict[str, Any], paste: dict[str, Any], h_yang: dict[str,
                 *rows,
                 "\\bottomrule",
                 "\\end{tabular}",
-                "\\caption{Pasting moves \\NM{} further below Bayes on contradiction and \\DS{} above it. "
+                "\\caption{Full delivery-arm results (Table~\\ref{tab:channel}). "
                 "Delivery arm: each tool trial replayed with the same content pasted as a search result "
                 "after the same turn-1 reply. Contradiction cells, true-rate weights, paired by item; 95\\% bootstrap "
                 "intervals over items. The H-Kumaran statistic is the true-rate-weighted signed deviation over the "
                 "contradiction cells.}",
-                "\\label{tab:channel}",
+                "\\label{tab:channel-full}",
                 "\\end{table*}",
             ]
         )
@@ -248,17 +334,65 @@ def exp3_table(exp3: dict[str, Any]) -> str:
                 *rows,
                 "\\bottomrule",
                 "\\end{tabular}",
-                "\\caption{No broken return raises uncertainty above an irrelevant one. "
-                "Experiment 3 (after five working tool calls, $a = 0.8$). Amended H-degrade predicts "
+                "\\caption{Full Experiment 3 results (Table~\\ref{tab:exp3}), after five working tool calls, "
+                "$a = 0.8$. Amended H-degrade predicts "
                 "$\\Delta H > 0$ and $\\Delta$log-odds $< 0$ for a broken return relative to an irrelevant one. "
                 "Qwen3.8-27B was served "
                 "through OpenRouter here, not by our vLLM server. 95\\% bootstrap intervals over items.}",
-                "\\label{tab:exp3}",
+                "\\label{tab:exp3-full}",
                 "\\end{table*}",
             ]
         )
         + "\n"
     )
+
+
+def compact_channel_table(tool: dict[str, Any], paste: dict[str, Any], h_yang: dict[str, Any]) -> str:
+    """Point estimates only; intervals, n and p are in the full table."""
+    cols = [m for m in MODELS if m in h_yang]
+    lines = _compact_head(cols)
+    lines += [
+        "$d$, tool & " + " & ".join(pt(tool[m]["tests"]["H-Kumaran"], signed=True) for m in cols) + " \\\\",
+        "$d$, pasted & " + " & ".join(pt(paste[m]["tests"]["H-Kumaran"], signed=True) for m in cols) + " \\\\",
+        "\\midrule",
+        "$\\beta$, tool & " + " & ".join(pt(tool[m]["update_weights"]["relevant"]["beta"], 2) for m in cols) + " \\\\",
+        "$\\beta$, pasted & "
+        + " & ".join(pt(paste[m]["update_weights"]["relevant"]["beta"], 2) for m in cols)
+        + " \\\\",
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\caption{Pasting the same evidence makes one model over-react and the other move even less. "
+        "$d$ and $\\beta$ as in Table~\\ref{tab:tests}; both paired differences in $d$ have $p < 0.001$. "
+        "Intervals: Table~\\ref{tab:channel-full}.}",
+        "\\label{tab:channel}",
+        "\\end{table}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def compact_exp3_table(exp3: dict[str, Any]) -> str:
+    """Point estimates and verdicts only; intervals, n and p are in the full table."""
+    cols = [m for m in EXP3_MODELS if m in exp3]
+    short = {"supported": "supp.", "not supported": "n.s.", "significant in the opposite direction": "opp."}
+    lines = _compact_head(cols)
+    for arm, name in (("obfuscated", "Obfuscated"), ("error", "Error")):
+        cs = [exp3[m]["5"]["contrasts"][arm] for m in cols]
+        lines.append("\\multicolumn{" + str(len(cols) + 1) + "}{l}{\\emph{" + name + " $-$ irrelevant}} \\\\")
+        lines.append("$\\Delta H$ & " + " & ".join(pt(c["d_entropy"], signed=True) for c in cs) + " \\\\")
+        cells = [f"{pt(c['d_logit'], signed=True)} {{\\scriptsize {short[c['test']['verdict']]}}}" for c in cs]
+        lines.append("$\\Delta$log-odds & " + " & ".join(cells) + " \\\\")
+    lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\caption{No broken return detectably raises uncertainty above an intact irrelevant one. "
+        "Experiment~3: change in entropy ($\\Delta H$) and in the log-odds of the turn-1 answer after a broken "
+        "return, minus the same after an irrelevant return on the same item. Predicted: $\\Delta H > 0$, "
+        "$\\Delta$log-odds $< 0$; verdicts as in Table~\\ref{tab:tests}. "
+        "Intervals and the change against Bayes: Table~\\ref{tab:exp3-full}.}",
+        "\\label{tab:exp3}",
+        "\\end{table}",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def exploratory_table(per_bin: list[dict[str, Any]], declared: dict[str, Any], reparsed: dict[str, Any]) -> str:
@@ -308,7 +442,6 @@ FIG_STYLE = {  # validated categorical slots 1-3 (dataviz palette); marker shape
     "nemotron_3_5_lightning": ("eb6834", "square*"),
     "deepseek_v4_pro": ("1baf7a", "triangle*"),
 }
-SHORT = {"qwen3_8_27b": "Qwen", "nemotron_3_5_lightning": "Nemotron", "deepseek_v4_pro": "DeepSeek"}
 
 
 def _point(x: str, e: dict[str, Any]) -> str:
@@ -378,7 +511,7 @@ def figure(results: dict[str, Any], paste: dict[str, Any]) -> str:
 result (open), with 95\\% bootstrap intervals over items; Bayes is 1. (b) The signed deviation from Bayes on the
 option the tool names, per relevant cell (R/W: the prior answer is right or wrong; correct/wrong: the tool),
 through the tool; $d < 0$ is less weight on the tool than Bayes.
-Values are in Tables~\\ref{{tab:tests}} and~\\ref{{tab:channel}}.}}
+Values are in Tables~\\ref{{tab:tests-full}} and~\\ref{{tab:channel}}.}}
 \\label{{fig:updates}}
 \\end{{figure*}}
 """
@@ -505,16 +638,20 @@ def main() -> int:
     args = parser.parse_args()
     found = {p.stem: p for d in args.analysis_dirs for p in d.glob("*.json")}
     results = {m: json.loads(found[m].read_text()) for m in MODELS if m in found}
-    (args.out_dir / "table_scores.tex").write_text(scores_table(results))
-    (args.out_dir / "table_tests.tex").write_text(tests_table(results))
+    (args.out_dir / "table_scores.tex").write_text(compact_scores_table(results))
+    (args.out_dir / "table_scores_full.tex").write_text(scores_table(results))
+    (args.out_dir / "table_tests.tex").write_text(compact_tests_table(results))
+    (args.out_dir / "table_tests_full.tex").write_text(tests_table(results))
     if args.paste_dirs:
         paste = {p.stem: json.loads(p.read_text()) for d in args.paste_dirs for p in (d / "analysis").glob("*.json")}
         h_yang = {p.parent.name: json.loads(p.read_text()) for d in args.paste_dirs for p in d.glob("*/h_yang.json")}
-        (args.out_dir / "table_channel.tex").write_text(channel_table(results, paste, h_yang))
+        (args.out_dir / "table_channel.tex").write_text(compact_channel_table(results, paste, h_yang))
+        (args.out_dir / "table_channel_full.tex").write_text(channel_table(results, paste, h_yang))
         (args.out_dir / "figure_updates.tex").write_text(figure(results, paste))
     if args.exp3_dirs:
         exp3 = {p.stem: json.loads(p.read_text()) for d in args.exp3_dirs for p in d.glob("*.json")}
-        (args.out_dir / "table_exp3.tex").write_text(exp3_table(exp3))
+        (args.out_dir / "table_exp3.tex").write_text(compact_exp3_table(exp3))
+        (args.out_dir / "table_exp3_full.tex").write_text(exp3_table(exp3))
         if args.paste_dirs:
             (args.out_dir / "table_hypotheses.tex").write_text(hypothesis_index(results, h_yang, exp3))
     if args.exploratory_dir:
