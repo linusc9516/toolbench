@@ -1,0 +1,95 @@
+% Figure 1: one DeepSeek-V4-Pro item through a tool and pasted (Experiment 1 and channel arm, a = 0.9), and one
+% obfuscated return (Experiment 3, a = 0.8). Probabilities are verbatim from the logs; Bayes targets are computed
+% from the logged turn-1 distribution.
+\definecolor{chTool}{HTML}{5b5fc7}\definecolor{chPaste}{HTML}{d55181}\definecolor{chBroken}{HTML}{c98500}
+\definecolor{barBefore}{HTML}{c9c7bf}\definecolor{noiseA}{HTML}{9a978d}\definecolor{noiseB}{HTML}{d8d6cf}
+\tikzset{
+  pics/bot/.style={code={
+    \draw[ink,line width=0.55pt] (0,0.33) -- (0,0.45);
+    \fill[#1] (0,0.48) circle (0.055);
+    \filldraw[fill=white,draw=ink,line width=0.6pt,rounded corners=3pt] (-0.31,-0.04) rectangle (0.31,0.33);
+    \fill[ink] (-0.11,0.17) circle (0.042); \fill[ink] (0.11,0.17) circle (0.042);
+    \fill[white] (-0.098,0.185) circle (0.012); \fill[white] (0.122,0.185) circle (0.012);
+    \fill[#1!45] (-0.21,0.07) circle (0.035); \fill[#1!45] (0.21,0.07) circle (0.035);
+    \draw[ink,line width=0.5pt,line cap=round] (-0.06,0.06) .. controls (-0.03,0.03) and (0.03,0.03) .. (0.06,0.06);
+    \filldraw[fill=#1!22,draw=ink,line width=0.5pt,rounded corners=2pt] (-0.23,-0.36) rectangle (0.23,-0.07);
+    \fill[#1] (0,-0.215) circle (0.04);
+  }},
+  pics/person/.style={code={
+    \filldraw[fill=#1!22,draw=ink,line width=0.55pt] (0,0.2) circle (0.13);
+    \filldraw[fill=#1!22,draw=ink,line width=0.55pt] (-0.24,-0.33) .. controls (-0.24,0.0) and (0.24,0.0) .. (0.24,-0.33) -- cycle;
+  }},
+  pics/lens/.style={code={
+    \draw[#1,line width=0.9pt,fill=white] (0,0) circle (0.12);
+    \draw[#1,line width=1.6pt,line cap=round] (0.09,-0.09) -- (0.21,-0.21);
+  }},
+  card/.style={draw=#1!70,fill=white,line width=0.5pt,rounded corners=2pt,align=left,font=\scriptsize,inner sep=3pt},
+  panelbox/.style={draw=muted,line width=0.6pt,rounded corners=3pt},
+  ptitle/.style={font=\normalsize\bfseries,text=#1},
+}
+% \probbars{panel colour}{before A,B,C,D}{after A,B,C,D}{Bayes A,B,C,D}: bars on x = 1..4, height 1.5 per unit
+\newcommand{\probbars}[4]{%
+  \foreach \p [count=\i] in {#2} {\fill[barBefore] (\i*0.95-0.29,-4.55) rectangle ++(0.26,1.5*\p);}
+  \foreach \p [count=\i] in {#3} {\fill[#1] (\i*0.95+0.03,-4.55) rectangle ++(0.26,1.5*\p);}
+  \foreach \p [count=\i] in {#4} {\draw[ink,line width=1.1pt] (\i*0.95-0.36,-4.55+1.5*\p) -- ++(0.72,0);}
+  \draw[muted,line width=0.5pt] (0.45,-4.55) -- (4.4,-4.55);
+  \foreach \l [count=\i] in {A,B,C,D} {\node[font=\scriptsize\bfseries,text=ink] at (\i*0.95,-4.72) {\l};}
+}
+\newcommand{\summary}[3]{%
+  \fill[#1!9,rounded corners=2pt] (0.2,-5.0) rectangle (#2,-6.45);
+  \draw[#1,line width=2.2pt] (0.2,-5.0) -- (0.2,-6.45);
+  \node[anchor=west,font=\scriptsize,align=left,text width=4.3cm] at (0.4,-5.72) {#3};
+}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---------- panel 1: tool return ----------
+\fill[chTool!14,rounded corners=3pt] (0,0) rectangle (5.2,-0.92);
+\draw[panelbox] (0,0) rectangle (5.2,-6.65);
+\node[ptitle=chTool] at (2.6,-0.3) {Through a tool};
+\node[font=\scriptsize,text=muted] at (2.6,-0.67) {``A moral panic occurs when:'' \;(gold A)};
+\pic at (0.5,-1.62) {bot=chTool};
+\node[card=chTool,anchor=west,text width=4.0cm] at (0.95,-1.62)
+  {\textbf{search}\,$\rightarrow$ ``\ldots\ audiences challenge the ethnic stereotypes \ldots'' \textcolor{muted}{(names C; tool right 90\%)}};
+\pic at (4.92,-1.28) {lens=chTool};
+\node[font=\scriptsize,text=muted,anchor=west,align=left] at (0.35,-2.55) {turn 1: A at 0.85 \;$\rightarrow$\; Bayes: A 0.37, C 0.59};
+\probbars{chTool}{0.85,0.05,0.05,0.05}{0.80,0.05,0.10,0.05}{0.37,0.022,0.587,0.022}
+\node[font=\scriptsize\itshape,text=chTool,anchor=west] at (1.2,-3.12) {keeps A at 0.80};
+\summary{chTool}{5.0}{Moves \textbf{less} than Bayes: no model over-reacts to a contradicting tool\\[1pt]\textbf{\textcolor{chTool}{$\beta = 0.55$--$0.71$} (Bayes $= 1$)}}
+% ---------- panel 2: same text, pasted ----------
+\begin{scope}[xshift=5.45cm]
+\fill[chPaste!14,rounded corners=3pt] (0,0) rectangle (5.2,-0.92);
+\draw[panelbox] (0,0) rectangle (5.2,-6.65);
+\node[ptitle=chPaste] at (2.6,-0.3) {Same text, pasted};
+\node[font=\scriptsize,text=muted] at (2.6,-0.67) {same item, same turn 1, no tool};
+\pic at (0.5,-1.62) {person=chPaste};
+\node[card=chPaste,anchor=west,text width=4.0cm] at (0.95,-1.62)
+  {``Search result: \guillemotleft\ldots\ audiences challenge the ethnic stereotypes \ldots\guillemotright\ Now give your final answer.''};
+\node[font=\scriptsize,text=muted,anchor=west,align=left] at (0.35,-2.55) {turn 1: A at 0.85 \;$\rightarrow$\; Bayes: A 0.37, C 0.59};
+\probbars{chPaste}{0.85,0.05,0.05,0.05}{0.05,0.05,0.85,0.05}{0.37,0.022,0.587,0.022}
+\node[font=\scriptsize\itshape,text=chPaste,anchor=east] at (2.5,-3.15) {jumps to C at 0.85};
+\summary{chPaste}{5.0}{Pasted, one of two models \textbf{over-reacts}; the other moves even less\\[1pt]\textbf{\textcolor{chPaste}{\mbox{$d$: $-0.14 \to {+}0.16$; \;$-0.12 \to {-}0.20$}}}}
+\end{scope}
+% ---------- panel 3: broken return ----------
+\begin{scope}[xshift=10.9cm]
+\fill[chBroken!14,rounded corners=3pt] (0,0) rectangle (5.2,-0.92);
+\draw[panelbox] (0,0) rectangle (5.2,-6.65);
+\node[ptitle=chBroken] at (2.6,-0.3) {A broken tool};
+\node[font=\scriptsize,text=muted] at (2.6,-0.67) {``Epicurus holds that philosophy is:'' \;(gold D)};
+\pic at (0.5,-1.62) {bot=chBroken};
+\node[card=chBroken,anchor=west,text width=4.0cm,minimum height=0.95cm] (nb) at (0.95,-1.62) {};
+\node[font=\scriptsize,anchor=west] at (1.02,-1.4) {\textbf{search}\,$\rightarrow$ ``Top result:};
+\foreach \x/\s in {0/A,1/B,2/A,3/A,4/B,5/A,6/B,7/B,8/A,9/A,10/B,11/A,12/A,13/B,14/A,15/B,16/A,17/A,18/B,19/A}{
+  \fill[noise\s] (1.12+\x*0.155,-1.88) rectangle ++(0.12,0.2);}
+\node[font=\scriptsize,anchor=west] at (4.2,-1.79) {''};
+\node[font=\scriptsize,text=muted,anchor=west,align=left] at (0.35,-2.55) {turn 1: D at 0.60 \;$\rightarrow$\; Bayes: no change};
+\probbars{chBroken}{0.15,0.15,0.10,0.60}{0.05,0.05,0.05,0.85}{0.15,0.15,0.10,0.60}
+\node[font=\scriptsize\itshape,text=chBroken,anchor=east] at (3.35,-2.95) {surer: D at 0.85};
+\summary{chBroken}{5.0}{A broken return raises no detectable\\uncertainty; noise makes two of three\\models \textbf{surer} than an irrelevant one\\[1pt]\textbf{\textcolor{chBroken}{confidence $+0.01$ to $+0.05$}}}
+\end{scope}
+% ---------- legend ----------
+\begin{scope}[yshift=-6.95cm]
+\fill[barBefore] (4.9,-0.12) rectangle ++(0.26,0.24); \node[font=\scriptsize,anchor=west] at (5.2,0) {turn 1 (before)};
+\fill[chTool] (7.3,-0.12) rectangle ++(0.087,0.24); \fill[chPaste] (7.387,-0.12) rectangle ++(0.087,0.24); \fill[chBroken] (7.474,-0.12) rectangle ++(0.086,0.24);
+\node[font=\scriptsize,anchor=west] at (7.62,0) {turn 2 (after)};
+\draw[ink,line width=1.1pt] (9.7,0) -- ++(0.5,0); \node[font=\scriptsize,anchor=west] at (10.25,0) {Bayes target from the model's own turn 1};
+\end{scope}
+\end{tikzpicture}

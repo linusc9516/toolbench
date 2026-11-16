@@ -1,10 +1,7 @@
 # Paper
 
-Build: `latexmk -pdf main.tex`
+Build: `latexmk -pdf main.tex`. `.latexmkrc` turns on SyncTeX and skips BibTeX; the bibliography is inline in `main.tex`.
 
-The `.tex` sources and PDFs are gitignored until the final submission.
-
-- Main body ≤ 8 pages, excluding references and appendices. Abstract 150–250 words.
-- Appendix A, Limitations & Dual-Use, is required by the sprint.
-- No prior work to disclose: all code was written during the sprint (Appendix C). If code written by other people is ever used, identify it in Appendix C and in the repository README.
-- Cite every paper the design builds on where its idea is used; the list is in the repository README, "Built on".
+- `main.tex` is a single file. Tables, Figure 2 and the Prompts and Transcripts appendices sit between `% >>> generated:` and `% <<< generated:` markers. Do not edit inside them: change `scripts/paper_tables.py` or `scripts/paper_appendix.py`, regenerate into `sections/`, then run `uv run python scripts/paper_splice.py paper/main.tex`.
+- Figure 1 is TikZ in `figures/fig_overview.tex`.
+- `main.pdf` is the submitted version.

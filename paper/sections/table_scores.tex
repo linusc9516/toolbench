@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & Qwen & Nemotron & DeepSeek \\
+\midrule
+Model & $0.342$ & $0.622$ & $0.233$ \\
+Bayes from own prior & $0.311$ & $0.431$ & $0.192$ \\
+Best fixed strategy & $0.456$ & $0.683$ & $0.367$ \\
+Regret & $+0.031$ & $+0.191$ & $+0.041$ \\
+\midrule
+Raw score & $0.408$ & $1.112$ & $0.233$ \\
+Parse-both trials & 895 & 782 & 899 \\
+\bottomrule
+\end{tabular}
+\caption{Every model beats every fixed strategy; none matches exact Bayes. Experiment~1 log loss on the gold option (lower is better), parse-both trials, cells at their true rates; the best fixed strategy is always raise. Raw score: turn-2 parse failures scored at the floor. Intervals and every floor: Table~\ref{tab:scores-full}.}
+\label{tab:scores}
+\end{table}

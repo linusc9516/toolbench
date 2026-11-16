@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+ & Nemotron-3.5-Lightning & DeepSeek-V4-Pro \\
+\midrule
+$d_{\text{paste}} - d_{\text{tool}}$ (H-Yang) & $-0.078$ {\scriptsize [$-0.112$, $-0.044$]} & $+0.296$ {\scriptsize [$+0.256$, $+0.336$]} \\
+ & {\scriptsize $n=261$, $p<0.001$} & {\scriptsize $n=300$, $p<0.001$} \\
+H-Kumaran statistic, tool & $-0.121$ {\scriptsize [$-0.158$, $-0.084$]} & $-0.140$ {\scriptsize [$-0.176$, $-0.104$]} \\
+H-Kumaran statistic, pasted & $-0.201$ {\scriptsize [$-0.240$, $-0.163$]} & $+0.156$ {\scriptsize [$+0.125$, $+0.187$]} \\
+$\beta$, tool & $0.554$ {\scriptsize [$0.505$, $0.603$]} & $0.625$ {\scriptsize [$0.586$, $0.665$]} \\
+$\beta$, pasted & $0.418$ {\scriptsize [$0.368$, $0.469$]} & $0.967$ {\scriptsize [$0.935$, $0.998$]} \\
+$\alpha$, pasted & $0.757$ {\scriptsize [$0.688$, $0.820$]} & $0.345$ {\scriptsize [$0.299$, $0.392$]} \\
+\bottomrule
+\end{tabular}
+\caption{Full delivery-arm results (Table~\ref{tab:channel}). Delivery arm: each tool trial replayed with the same content pasted as a search result after the same turn-1 reply. Contradiction cells, true-rate weights, paired by item; 95\% bootstrap intervals over items. The H-Kumaran statistic is the true-rate-weighted signed deviation over the contradiction cells.}
+\label{tab:channel-full}
+\end{table*}

@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+ & Qwen & Nemotron & DeepSeek \\
+\midrule
+$\beta$, model & $0.71$ & $0.55$ & $0.62$ \\
+$\beta$, model, off-grid replies & $0.52$ & $0.65$ & $0.64$ \\
+$\beta$, Bayes on the grid & $0.69$ & $0.75$ & $0.63$ \\
+$\beta$, Bayes from a noisy prior ($\sigma = 1$) & $1.04$ & $1.01$ & $1.01$ \\
+Regret, model & $0.03$ & $0.19$ & $0.04$ \\
+Regret, Bayes on the grid & $0.08$ & $0.06$ & $0.12$ \\
+Contradiction $d$, model & $-0.07$ & $-0.12$ & $-0.14$ \\
+Contradiction $d$, Bayes on the grid & $-0.01$ & $-0.01$ & $-0.04$ \\
+\bottomrule
+\end{tabular}
+\caption{Coarse reporting reproduces the models' $\beta$ but not their under-reaction to contradiction. Exploratory checks (specified before computing; Appendix~\ref{app:exploratory}). ``Bayes reported on the grid'' is the exact Bayes posterior from each logged prior, floored at 0.05 and rounded to 0.05, a worst case for coarse reporting. Bayes is 1 for $\beta$ and 0 for regret and $d$.}
+\label{tab:reporting}
+\end{table*}

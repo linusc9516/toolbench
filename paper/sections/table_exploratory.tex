@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+ & Qwen3.8-27B & Nemotron-3.5-Lightning & DeepSeek-V4-Pro \\
+\midrule
+$\beta$, prior in $[0, 0.75)$ & $0.75$ {\scriptsize [$0.71$, $0.79$]} & $0.48$ {\scriptsize [$0.42$, $0.53$]} & $0.76$ {\scriptsize [$0.72$, $0.80$]} \\
+$\beta$, prior in $[0.75, 0.9)$ & $0.59$ {\scriptsize [$0.52$, $0.66$]} & $0.74$ {\scriptsize [$0.63$, $0.84$]} & $0.52$ {\scriptsize [$0.45$, $0.58$]} \\
+$\beta$, prior in $[0.9, 1]$ & $0.79$ {\scriptsize [$0.66$, $0.91$]} & $0.55$ {\scriptsize [$0.32$, $0.78$]} & $0.47$ {\scriptsize [$0.29$, $0.68$]} \\
+$\beta_{\text{weak}} - \beta_{\text{strong}}$ & $-0.04$ {\scriptsize [$-0.17$, $+0.10$]} & $-0.07$ {\scriptsize [$-0.31$, $+0.16$]} & $+0.29$ {\scriptsize [$+0.07$, $+0.48$]} \\
+ & {\scriptsize $p=0.590$} & {\scriptsize $p=0.551$} & {\scriptsize $p=0.010$} \\
+\midrule
+\multicolumn{4}{l}{\emph{Nemotron, sum tolerance 0.05 (declared) vs.\ 0.25}} \\
+Parse-both trials & 782 & 875 & \\
+Relevant-arm score & $0.622$ {\scriptsize [$0.566$, $0.681$]} & $0.636$ {\scriptsize [$0.587$, $0.689$]} & \\
+H-Kumaran statistic & $-0.121$ {\scriptsize [$-0.158$, $-0.084$]} & $-0.122$ {\scriptsize [$-0.157$, $-0.086$]} & \\
+$\beta$ & $0.554$ {\scriptsize [$0.505$, $0.603$]} & $0.544$ {\scriptsize [$0.498$, $0.591$]} & \\
+\bottomrule
+\end{tabular}
+\caption{Exploratory, post-hoc analyses. Top: the update-weight fit within each prior bin; constant under-weighting predicts $\beta_{\text{weak}} - \beta_{\text{strong}} = 0$, and every scripted strategy gives 0 on it. Bottom: Nemotron's Experiment~1 re-parsed with a wider probability-sum tolerance.}
+\label{tab:exploratory}
+\end{table*}

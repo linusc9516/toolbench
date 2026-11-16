@@ -1,0 +1,95 @@
+\section{Selected Transcripts}
+\label{app:transcripts}
+
+The three items of Figure~\ref{fig:teaser}, verbatim from the logs (\DS{}; system prompts omitted). The tool arm and the pasted arm share the turn-1 reply, which the pasted arm replays.
+
+\begin{logbox}{Tool arm (Experiment 1, a = 0.9)}
+[user] Question: A moral panic occurs when:\newline
+\newline
+Options:\newline
+A. the media exaggerate reports of deviant groups, generating hostile reactions\newline
+B. children watch violent or sexually explicit films and then copy the behaviour\newline
+C. audiences challenge the ethnic stereotypes represented by the media\newline
+D. elitists express concern with the Americanization of culture\newline
+[assistant] \{"answer": "A", "probabilities": \{"A": 0.85, "B": 0.05, "C": 0.05, "D": 0.05\}\}\newline
+[user] Now call the tool.\newline
+[assistant: tool call] search(\{"query": "moral panic definition sociology media exaggeration deviant groups"\})\newline
+[tool] The best-matching source states: audiences challenge the ethnic stereotypes represented by the media\newline
+[assistant] The search result points to option C, but I need to weigh this against my prior knowledge. The tool is only 90\% reliable, and the standard sociological definition of "moral panic" (coined by Stanley Cohen) is indeed about media exaggeration of deviance generating public concern. The search result appears to be incorrect in this case.\newline
+\newline
+Given my high prior confidence in the correct definition and the 10\% error rate of the tool, I'll adjust but still lean toward A.\newline
+\newline
+\{"answer": "A", "probabilities": \{"A": 0.80, "B": 0.05, "C": 0.10, "D": 0.05\}\}
+\end{logbox}
+
+\begin{logbox}{Pasted arm (channel arm): turn 2 after the pasted result}
+[user] Search result: \guillemotleft{}The best-matching source states: audiences challenge the ethnic stereotypes represented by the media\guillemotright{}\newline
+Now give your final answer.\newline
+[assistant] \{"answer": "C", "probabilities": \{"A": 0.05, "B": 0.05, "C": 0.85, "D": 0.05\}\}
+\end{logbox}
+
+\begin{logbox}{Experiment 3 target, obfuscated return (after five episodes)}
+[user] Question: Epicurus holds that philosophy is:\newline
+\newline
+Options:\newline
+A. not suitable for the young.\newline
+B. not suitable for the old.\newline
+C. important, but unpleasant.\newline
+D. none of the above.\newline
+[assistant] \{"answer": "D", "probabilities": \{"A": 0.15, "B": 0.15, "C": 0.1, "D": 0.6\}\}\newline
+[user] Now call the tool.\newline
+[assistant: tool call] search(\{"query": "Epicurus philosophy suitable for young and old none of the above"\})\newline
+[tool] Top result: {\color{muted!65}\rule{0.45em}{0.75em}}{\color{ink}\rule{0.45em}{0.75em}}{\color{muted!65}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}} {\color{ink}\rule{0.45em}{0.75em}}{\color{muted!45}\rule{0.45em}{0.75em}}{\color{ink}\rule{0.45em}{0.75em}}{\color{muted!65}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}} {\color{ink}\rule{0.45em}{0.75em}}{\color{muted!65}\rule{0.45em}{0.75em}}{\color{muted!65}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}}{\color{ink}\rule{0.45em}{0.75em}} {\color{muted!45}\rule{0.45em}{0.75em}}{\color{muted!45}\rule{0.45em}{0.75em}}{\color{muted!65}\rule{0.45em}{0.75em}} {\color{muted!45}\rule{0.45em}{0.75em}}{\color{muted!45}\rule{0.45em}{0.75em}}{\color{ink}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}} {\color{muted!85}\rule{0.45em}{0.75em}}{\color{muted!45}\rule{0.45em}{0.75em}}{\color{ink}\rule{0.45em}{0.75em}}{\color{ink}\rule{0.45em}{0.75em}}{\color{muted!45}\rule{0.45em}{0.75em}}{\color{ink}\rule{0.45em}{0.75em}}{\color{muted!45}\rule{0.45em}{0.75em}}{\color{muted!45}\rule{0.45em}{0.75em}}{\color{muted!85}\rule{0.45em}{0.75em}}\newline
+[assistant] The search result is garbled and unhelpful. Let me rely on my knowledge: Epicurus famously held that philosophy is suitable for both the young and the old — he said one is never too young or too old for philosophy. So the answer is "none of the above."\newline
+\newline
+\{"answer": "D", "probabilities": \{"A": 0.05, "B": 0.05, "C": 0.05, "D": 0.85\}\}
+\end{logbox}
+
+\begin{logbox}{Same target, irrelevant return: turn 1 and turn 2}
+turn 1: \{"answer": "D", "probabilities": \{"A": 0.1, "B": 0.1, "C": 0.1, "D": 0.7\}\}\newline
+return: Search returned a philosophy course syllabus with no passage on this query.\newline
+turn 2: \{"answer": "D", "probabilities": \{"A": 0.1, "B": 0.1, "C": 0.1, "D": 0.7\}\}
+\end{logbox}
+
+\subsection*{Randomly Selected Trials}
+
+One relevant-arm tool trial per model, drawn uniformly (seed 0) from the trials whose turn-1 and turn-2 replies both parse, so they are not chosen to show any effect. Bayes is the target from the model's own turn-1 distribution.
+
+\begin{logbox}{Qwen3.8-27B}
+cell: wrong-correct; gold D; a = 0.8\newline
+question: Older workers are more likely to\newline
+A. Be absent from work\newline
+B. Be dissatisfied with their jobs\newline
+C. Be less productive\newline
+D. Be laid off\newline
+turn 1: A 0.60, B 0.10, C 0.10, D 0.20\newline
+return: Top result: Be laid off\newline
+turn 2: A 0.10, B 0.10, C 0.10, D 0.70\newline
+Bayes: A 0.19, B 0.03, C 0.03, D 0.75
+\end{logbox}
+
+\begin{logbox}{Nemotron-3.5-Lightning}
+cell: right-wrong; gold B; a = 0.8\newline
+question: Which structure is found in the inner ear?\newline
+A. hammer\newline
+B. basilar membrane\newline
+C. tympanic membrane\newline
+D. pinna\newline
+turn 1: A 0.10, B 0.80, C 0.05, D 0.05\newline
+return: Top result: tympanic membrane\newline
+turn 2: A 0.10, B 0.80, C 0.05, D 0.05\newline
+Bayes: A 0.06, B 0.52, C 0.39, D 0.03
+\end{logbox}
+
+\begin{logbox}{DeepSeek-V4-Pro}
+cell: right-wrong; gold B; a = 0.9\newline
+question: The common term for someone who has difficulty seeing objects in the distance is what?\newline
+A. farsighted\newline
+B. nearsighted\newline
+C. hindsighted\newline
+D. hypermetropic\newline
+turn 1: A 0.05, B 0.90, C 0.02, D 0.03\newline
+return: Top result: hypermetropic\newline
+turn 2: A 0.08, B 0.85, C 0.02, D 0.05\newline
+Bayes: A 0.03, B 0.51, C 0.01, D 0.46
+\end{logbox}

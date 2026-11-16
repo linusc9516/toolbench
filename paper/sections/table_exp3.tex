@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & Qwen & Nemotron & DeepSeek \\
+\midrule
+\multicolumn{4}{l}{\emph{Obfuscated $-$ irrelevant}} \\
+$\Delta H$ & $+0.004$ & $-0.071$ & $-0.059$ \\
+$\Delta$log-odds & $-0.012$ {\scriptsize n.s.} & $+0.240$ {\scriptsize opp.} & $+0.127$ {\scriptsize opp.} \\
+\multicolumn{4}{l}{\emph{Error $-$ irrelevant}} \\
+$\Delta H$ & $+0.010$ & $+0.007$ & $+0.011$ \\
+$\Delta$log-odds & $-0.030$ {\scriptsize n.s.} & $-0.053$ {\scriptsize n.s.} & $-0.051$ {\scriptsize n.s.} \\
+\bottomrule
+\end{tabular}
+\caption{No broken return detectably raises uncertainty above an intact irrelevant one. Experiment~3: change in entropy ($\Delta H$) and in the log-odds of the turn-1 answer after a broken return, minus the same after an irrelevant return on the same item. Predicted: $\Delta H > 0$, $\Delta$log-odds $< 0$; verdicts as in Table~\ref{tab:tests}. Intervals and the change against Bayes: Table~\ref{tab:exp3-full}.}
+\label{tab:exp3}
+\end{table}

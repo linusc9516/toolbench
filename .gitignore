@@ -17,8 +17,7 @@ paper/*.log
 paper/*.out
 paper/*.synctex.gz
 .DS_Store
-paper/main.pdf
 
-# Paper source and PDFs stay out of git until the final submission
-paper/**/*.tex
-paper/**/*.pdf
+# Local agent tooling
+.claude/
+CLAUDE.md

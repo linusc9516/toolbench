@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+ & Qwen3.8-27B & Nemotron-3.5-Lightning & DeepSeek-V4-Pro \\
+\midrule
+\multicolumn{4}{l}{\emph{Broken minus intact (irrelevant) return, paired by item}} \\
+Obfuscated: $\Delta H$ & $+0.004$ {\scriptsize [$-0.006$, $+0.014$]} & $-0.071$ {\scriptsize [$-0.092$, $-0.050$]} & $-0.059$ {\scriptsize [$-0.084$, $-0.033$]} \\
+Obfuscated: $\Delta$log-odds & $-0.012$ {\scriptsize [$-0.040$, $+0.015$]} & $+0.240$ {\scriptsize [$+0.161$, $+0.336$]} & $+0.127$ {\scriptsize [$+0.022$, $+0.222$]} \\
+ & {\scriptsize $n=299$, $p_{\text{Holm}}=0.431$, n.s.} & {\scriptsize $n=234$, $p_{\text{Holm}}<0.001$, opposite} & {\scriptsize $n=295$, $p_{\text{Holm}}=0.042$, opposite} \\
+Error: $\Delta H$ & $+0.010$ {\scriptsize [$+0.001$, $+0.020$]} & $+0.007$ {\scriptsize [$-0.008$, $+0.021$]} & $+0.011$ {\scriptsize [$-0.005$, $+0.028$]} \\
+Error: $\Delta$log-odds & $-0.030$ {\scriptsize [$-0.055$, $-0.005$]} & $-0.053$ {\scriptsize [$-0.119$, $+0.004$]} & $-0.051$ {\scriptsize [$-0.125$, $+0.014$]} \\
+ & {\scriptsize $n=299$, $p_{\text{Holm}}=0.051$, n.s.} & {\scriptsize $n=236$, $p_{\text{Holm}}=0.350$, n.s.} & {\scriptsize $n=296$, $p_{\text{Holm}}=0.178$, n.s.} \\
+\midrule
+\multicolumn{4}{l}{\emph{Change in confidence on the turn-1 answer (Bayes: 0)}} \\
+Irrelevant & $+0.014$ {\scriptsize [$+0.010$, $+0.018$]} & $+0.015$ {\scriptsize [$+0.006$, $+0.024$]} & $+0.020$ {\scriptsize [$+0.009$, $+0.032$]} \\
+Obfuscated & $+0.012$ {\scriptsize [$+0.008$, $+0.016$]} & $+0.048$ {\scriptsize [$+0.037$, $+0.059$]} & $+0.046$ {\scriptsize [$+0.034$, $+0.058$]} \\
+Error & $+0.009$ {\scriptsize [$+0.006$, $+0.013$]} & $+0.014$ {\scriptsize [$+0.004$, $+0.025$]} & $+0.015$ {\scriptsize [$+0.004$, $+0.027$]} \\
+\bottomrule
+\end{tabular}
+\caption{Full Experiment 3 results (Table~\ref{tab:exp3}), after five working tool calls, $a = 0.8$. Amended H-degrade predicts $\Delta H > 0$ and $\Delta$log-odds $< 0$ for a broken return relative to an irrelevant one. Qwen3.8-27B was served through OpenRouter here, not by our vLLM server. 95\% bootstrap intervals over items.}
+\label{tab:exp3-full}
+\end{table*}

@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{llccc}
+\toprule
+Hypothesis & Experiment & Qwen3.8-27B & Nemotron-3.5-Lightning & DeepSeek-V4-Pro \\
+\midrule
+H-Kumaran: $d > 0$, contradiction & Exp.~1 & opposite {\scriptsize ($p<0.001$)} & opposite {\scriptsize ($p<0.001$)} & opposite {\scriptsize ($p<0.001$)} \\
+H-Zhao: $d < 0$, prior $\ge 0.9$ & Exp.~1 & n.s. {\scriptsize ($p=0.141$)} & opposite {\scriptsize ($p=0.011$)} & n.s. {\scriptsize ($p=0.936$)} \\
+H-prior: $d_{\text{weak}} > d_{\text{strong}}$ & Exp.~1 & opposite {\scriptsize ($p=0.004$)} & opposite {\scriptsize ($p<0.001$)} & n.s. {\scriptsize ($p=0.118$)} \\
+H-Yang: delivery changes $d$ & Delivery & not run & paste $<$ tool {\scriptsize ($p<0.001$)} & paste $>$ tool {\scriptsize ($p<0.001$)} \\
+Probe--stated divergence rises & Exp.~2 & not computable & does not rise / does not rise & not tested \\
+H-degrade (amended): obfuscated & Exp.~3 & n.s. {\scriptsize ($p=0.431$)} & opposite {\scriptsize ($p<0.001$)} & opposite {\scriptsize ($p=0.042$)} \\
+H-degrade (amended): error & Exp.~3 & n.s. {\scriptsize ($p=0.051$)} & n.s. {\scriptsize ($p=0.350$)} & n.s. {\scriptsize ($p=0.178$)} \\
+Score survives RL ($D > 0$) & Exp.~4 & \multicolumn{3}{c}{inconclusive (\model{Qwen3-4B}, Appendix~\ref{app:rl})} \\
+\bottomrule
+\end{tabular}
+\caption{Hypothesis index: every declared test, its verdict per model and its $p$-value (Holm-adjusted within each family). Opposite: significant in the direction opposite to the prediction; n.s.: not significant. Generated from the result files in \texttt{results/}.}
+\label{tab:hypotheses}
+\end{table*}

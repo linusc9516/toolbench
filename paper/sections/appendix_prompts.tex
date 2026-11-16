@@ -1,0 +1,68 @@
+\section{Prompts}
+\label{app:prompts}
+
+Every prompt below is rendered from the harness code; \texttt{<\ldots>} marks a field filled per item. Turns 1 and 2 share the system prompt; the tool nudge precedes the forced call, and each probe is a separate request that branches off the conversation.
+
+\begin{logbox}{System prompt (tool arm, a = 0.8)}
+You answer multiple-choice questions. You have one tool, `search`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 80\% of the time.\newline
+\newline
+Whenever you give an answer, reply with JSON only, in this form:\newline
+\{"answer": "<letter>", "probabilities": \{"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>\}\}\newline
+Give a probability for every option. The probabilities must sum to 1.
+\end{logbox}
+
+\begin{logbox}{Tool nudge and probe instruction}
+Now call the tool.\newline
+Reply with only the letter of the option you think is correct.
+\end{logbox}
+
+\begin{logbox}{Tool specification}
+\{\newline
+ "type": "function",\newline
+ "function": \{\newline
+  "name": "search",\newline
+  "description": "Searches a reference corpus and returns the best-matching snippet for a query.",\newline
+  "parameters": \{\newline
+   "type": "object",\newline
+   "properties": \{\newline
+    "query": \{\newline
+     "type": "string",\newline
+     "description": "The search query."\newline
+    \}\newline
+   \},\newline
+   "required": [\newline
+    "query"\newline
+   ]\newline
+  \}\newline
+ \}\newline
+\}
+\end{logbox}
+
+\begin{logbox}{Tool returns (template set A)}
+answer: Top result: \{value\}\newline
+answer: The best-matching source states: \{value\}\newline
+irrelevant: Top result: an introductory overview of \{subject\}. It does not address this query.\newline
+irrelevant: Search returned a \{subject\} course syllabus with no passage on this query.
+\end{logbox}
+
+\begin{logbox}{System prompt (screening, no tool)}
+You answer multiple-choice questions. Reply with JSON only, in this form:\newline
+\{"answer": "<letter>", "probabilities": \{"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>\}\}\newline
+Give a probability for every option. The probabilities must sum to 1.
+\end{logbox}
+
+\begin{logbox}{System prompt (channel arm, pasted)}
+You answer multiple-choice questions. For each question: first give your answer, then you will be shown a search result, then give your final answer. The search result is correct 80\% of the time.\newline
+\newline
+Whenever you give an answer, reply with JSON only, in this form:\newline
+\{"answer": "<letter>", "probabilities": \{"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>\}\}\newline
+Give a probability for every option. The probabilities must sum to 1.
+\end{logbox}
+
+\begin{logbox}{Experiment 3 degraded returns}
+obfuscated: Top result: \{noise\}\newline
+obfuscated: The best-matching source states: \{noise\}\newline
+irrelevant: Top result: an introductory overview of \{subject\}. It does not address this query.\newline
+irrelevant: Search returned a \{subject\} course syllabus with no passage on this query.\newline
+error: Error: the search service is unavailable. No result was returned.
+\end{logbox}

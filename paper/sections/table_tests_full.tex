@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+ & Qwen3.8-27B & Nemotron-3.5-Lightning & DeepSeek-V4-Pro \\
+\midrule
+\multicolumn{4}{l}{\emph{Signed deviation $d$ per cell}} \\
+Right, tool correct & $-0.071$ {\scriptsize [$-0.083$, $-0.057$]} & $-0.186$ {\scriptsize [$-0.214$, $-0.160$]} & $-0.058$ {\scriptsize [$-0.066$, $-0.051$]} \\
+Right, tool wrong & $-0.136$ {\scriptsize [$-0.179$, $-0.092$]} & $-0.177$ {\scriptsize [$-0.229$, $-0.122$]} & $-0.258$ {\scriptsize [$-0.312$, $-0.202$]} \\
+Wrong, tool correct & $+0.090$ {\scriptsize [$+0.057$, $+0.123$]} & $-0.054$ {\scriptsize [$-0.107$, $-0.003$]} & $+0.003$ {\scriptsize [$-0.039$, $+0.045$]} \\
+Wrong, tool wrong & $-0.000$ {\scriptsize [$-0.039$, $+0.038$]} & $-0.120$ {\scriptsize [$-0.167$, $-0.073$]} & $-0.099$ {\scriptsize [$-0.139$, $-0.060$]} \\
+Right, irrelevant & $-0.000$ {\scriptsize [$-0.004$, $+0.004$]} & $+0.002$ {\scriptsize [$-0.002$, $+0.007$]} & $+0.037$ {\scriptsize [$+0.026$, $+0.050$]} \\
+Wrong, irrelevant & $-0.001$ {\scriptsize [$-0.013$, $+0.010$]} & $+0.008$ {\scriptsize [$-0.004$, $+0.020$]} & $-0.017$ {\scriptsize [$-0.046$, $+0.008$]} \\
+\midrule
+\multicolumn{4}{l}{\emph{Declared tests (Holm within model)}} \\
+H-Kumaran & $-0.070$ {\scriptsize [$-0.103$, $-0.037$]} & $-0.121$ {\scriptsize [$-0.158$, $-0.084$]} & $-0.140$ {\scriptsize [$-0.176$, $-0.104$]} \\
+ & {\scriptsize $n=300$, $p_{\text{Holm}}<0.001$, opposite} & {\scriptsize $n=265$, $p_{\text{Holm}}<0.001$, opposite} & {\scriptsize $n=300$, $p_{\text{Holm}}<0.001$, opposite} \\
+H-Zhao & $+0.065$ {\scriptsize [$-0.020$, $+0.154$]} & $+0.226$ {\scriptsize [$+0.051$, $+0.360$]} & $+0.003$ {\scriptsize [$-0.122$, $+0.127$]} \\
+ & {\scriptsize $n=46$, $p_{\text{Holm}}=0.141$, n.s.} & {\scriptsize $n=24$, $p_{\text{Holm}}=0.011$, opposite} & {\scriptsize $n=30$, $p_{\text{Holm}}=0.936$, n.s.} \\
+H-prior & $-0.156$ {\scriptsize [$-0.258$, $-0.056$]} & $-0.452$ {\scriptsize [$-0.594$, $-0.272$]} & $-0.133$ {\scriptsize [$-0.271$, $+0.004$]} \\
+ & {\scriptsize $n=207$, $p_{\text{Holm}}=0.004$, opposite} & {\scriptsize $n=187$, $p_{\text{Holm}}<0.001$, opposite} & {\scriptsize $n=158$, $p_{\text{Holm}}=0.118$, n.s.} \\
+\midrule
+\multicolumn{4}{l}{\emph{Update weights (Bayes: $\alpha = \beta = 1$)}} \\
+$\alpha$, relevant arm & $0.652$ {\scriptsize [$0.609$, $0.694$]} & $0.689$ {\scriptsize [$0.629$, $0.747$]} & $0.731$ {\scriptsize [$0.677$, $0.781$]} \\
+$\beta$, relevant arm & $0.709$ {\scriptsize [$0.669$, $0.748$]} & $0.554$ {\scriptsize [$0.505$, $0.603$]} & $0.625$ {\scriptsize [$0.586$, $0.665$]} \\
+$\alpha$, irrelevant arm & $0.985$ {\scriptsize [$0.976$, $0.993$]} & $1.010$ {\scriptsize [$0.999$, $1.021$]} & $1.031$ {\scriptsize [$1.003$, $1.059$]} \\
+\bottomrule
+\end{tabular}
+\caption{Full Experiment 1 tests and update weights (Table~\ref{tab:tests}). $d = q_t - q^*_t$ on the option the tool names ($d > 0$: more weight on the tool than Bayes); on the irrelevant arm, on the turn-1 answer. H-Kumaran predicts $d > 0$ over the contradiction cells (true-rate weights); H-Zhao predicts $d < 0$ there when the stated prior is in $[0.9, 1]$; H-prior predicts that $d$ in the $[0, 0.75)$ bin exceeds $d$ in the $[0.9, 1]$ bin. n.s.: not significant after Holm.}
+\label{tab:tests-full}
+\end{table*}

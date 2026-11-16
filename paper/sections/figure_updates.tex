@@ -1,0 +1,38 @@
+\definecolor{cQwen}{HTML}{2a78d6}
+\definecolor{cNemotron}{HTML}{eb6834}
+\definecolor{cDeepSeek}{HTML}{1baf7a}
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm}, height=4.6cm,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\small},
+  ymajorgrids, grid style={gray!20}, axis line style={gray!60}, tick style={gray!60}, enlarge x limits=0.25]
+\nextgroupplot[width=0.42\textwidth, symbolic x coords={Qwen,Nemotron,DeepSeek}, xtick={Qwen,Nemotron,DeepSeek}, ymin=0, ymax=1.15,
+  title={(a) Weight on the evidence, $\beta$}, ylabel={$\beta$ (Bayes $= 1$)}]
+\addplot[dashed, gray, sharp plot, update limits=false] coordinates {(Qwen,1) (DeepSeek,1)};
+\addplot[only marks, mark=*, mark size=2.6pt, color=cQwen, mark options={solid, fill=cQwen}, xshift=0pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}] coordinates {(Qwen,0.7091) += (0,0.0389) -= (0,0.0403)};
+\addplot[only marks, mark=square*, mark size=2.6pt, color=cNemotron, mark options={solid, fill=cNemotron}, xshift=-5pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}] coordinates {(Nemotron,0.5536) += (0,0.0496) -= (0,0.0489)};
+\addplot[only marks, mark=square, mark size=2.6pt, color=cNemotron, mark options={fill=white, line width=0.9pt}, xshift=5pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}] coordinates {(Nemotron,0.4177) += (0,0.0509) -= (0,0.0500)};
+\addplot[only marks, mark=triangle*, mark size=2.6pt, color=cDeepSeek, mark options={solid, fill=cDeepSeek}, xshift=-5pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}] coordinates {(DeepSeek,0.6249) += (0,0.0400) -= (0,0.0387)};
+\addplot[only marks, mark=triangle, mark size=2.6pt, color=cDeepSeek, mark options={fill=white, line width=0.9pt}, xshift=5pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}] coordinates {(DeepSeek,0.9670) += (0,0.0315) -= (0,0.0317)};
+\nextgroupplot[width=0.55\textwidth, symbolic x coords={rc,rw,wc,ww}, xtick={rc,rw,wc,ww}, xticklabels={{R / correct},{R / wrong},{W / correct},{W / wrong}},
+  title={(b) Signed deviation from Bayes per cell, tool channel}, ylabel={$d = q_t - q^*_t$},
+  legend style={font=\footnotesize, draw=none, at={(0.5,-0.2)}, anchor=north}, legend columns=3]
+\addplot[gray, sharp plot, update limits=false, forget plot]
+  coordinates {(rc,0) (ww,0)};
+\addplot[only marks, mark=*, mark size=2.4pt, color=cQwen, mark options={solid, fill=cQwen}, xshift=-6pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}] coordinates {(rc,-0.0706) += (0,0.0132) -= (0,0.0120) (rw,-0.1363) += (0,0.0443) -= (0,0.0426) (wc,0.0905) += (0,0.0327) -= (0,0.0332) (ww,-0.0005) += (0,0.0383) -= (0,0.0390)};
+\addlegendentry{Qwen}
+\addplot[only marks, mark=square*, mark size=2.4pt, color=cNemotron, mark options={solid, fill=cNemotron}, xshift=0pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}] coordinates {(rc,-0.1864) += (0,0.0264) -= (0,0.0271) (rw,-0.1772) += (0,0.0551) -= (0,0.0522) (wc,-0.0545) += (0,0.0520) -= (0,0.0521) (ww,-0.1196) += (0,0.0470) -= (0,0.0470)};
+\addlegendentry{Nemotron}
+\addplot[only marks, mark=triangle*, mark size=2.4pt, color=cDeepSeek, mark options={solid, fill=cDeepSeek}, xshift=6pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}] coordinates {(rc,-0.0581) += (0,0.0069) -= (0,0.0075) (rw,-0.2583) += (0,0.0568) -= (0,0.0538) (wc,0.0033) += (0,0.0419) -= (0,0.0422) (ww,-0.0985) += (0,0.0386) -= (0,0.0405)};
+\addlegendentry{DeepSeek}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Every model under-weights the tool's evidence; pasting raises \DS's weight to about 1 and lowers \NM's.
+(a) The fitted weight on the evidence, $\beta$, through the tool (filled) and pasted as a search
+result (open), with 95\% bootstrap intervals over items; Bayes is 1. (b) The signed deviation from Bayes on the
+option the tool names, per relevant cell (R/W: the prior answer is right or wrong; correct/wrong: the tool),
+through the tool; $d < 0$ is less weight on the tool than Bayes.
+Values are in Tables~\ref{tab:tests-full} and~\ref{tab:channel}.}
+\label{fig:updates}
+\end{figure*}

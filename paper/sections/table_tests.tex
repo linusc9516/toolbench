@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & Qwen & Nemotron & DeepSeek \\
+\midrule
+H-Kumaran & $-0.070$ {\scriptsize opp.} & $-0.121$ {\scriptsize opp.} & $-0.140$ {\scriptsize opp.} \\
+H-Zhao & $+0.065$ {\scriptsize n.s.} & $+0.226$ {\scriptsize opp.} & $+0.003$ {\scriptsize n.s.} \\
+H-prior & $-0.156$ {\scriptsize opp.} & $-0.452$ {\scriptsize opp.} & $-0.133$ {\scriptsize n.s.} \\
+\midrule
+$\beta$ (evidence) & $0.71$ & $0.55$ & $0.62$ \\
+$\alpha$ (prior) & $0.65$ & $0.69$ & $0.73$ \\
+\bottomrule
+\end{tabular}
+\caption{No model over-reacts to a contradicting tool, and all under-weight its evidence. Top: each declared statistic on $d$, the deviation from Bayes on the named option over the contradiction cells ($d > 0$: more weight on the tool than Bayes), with its Holm verdict against the prediction in Section~\ref{sec:eval} (opp.: significant in the opposite direction; n.s.: not significant). Bottom: weights on the evidence ($\beta$) and the prior ($\alpha$); Bayes is 1. Intervals and per-cell $d$: Table~\ref{tab:tests-full}.}
+\label{tab:tests}
+\end{table}
