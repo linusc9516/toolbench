@@ -4,12 +4,14 @@
 import argparse
 import glob
 import json
+import random
 import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from brbench.bayes import posterior
 from brbench.channel import paste_system_prompt
 from brbench.elicit import PROBE_INSTRUCTION, SCREEN_SYSTEM_PROMPT, TOOL_NUDGE, _example, system_prompt
 from brbench.items import Item, option_letters
@@ -107,12 +109,48 @@ def transcripts(root: Path) -> str:
     return "\n".join(parts)
 
 
+RANDOM_RUNS = {
+    "Qwen3.8-27B": "../agent-a27af1347212a6a42/logs/exp1-mmlu/qwen3_8_27b/trials.jsonl",
+    "Nemotron-3.5-Lightning": "../agent-a27af1347212a6a42/logs/exp1-mmlu/nemotron_3_5_lightning/trials.jsonl",
+    "DeepSeek-V4-Pro": "logs/exp1-deepseek-mmlu/deepseek_v4_pro/trials.jsonl",
+}
+
+
+def fmt(dist: Any) -> str:
+    return ", ".join(f"{letter} {x:.2f}" for letter, x in zip(option_letters(len(dist)), dist, strict=True))
+
+
+def random_transcripts(root: Path, seed: int = 0) -> str:
+    """One relevant-arm tool trial per model, drawn with a fixed seed from trials whose replies both parse."""
+    parts = [
+        "\\subsection*{Randomly Selected Trials}\n",
+        f"One relevant-arm tool trial per model, drawn uniformly (seed {seed}) from the trials whose turn-1 and "
+        "turn-2 replies both parse, so they are not chosen to show any effect. Bayes is the target from the "
+        "model's own turn-1 distribution.\n",
+    ]
+    for name, rel in RANDOM_RUNS.items():
+        rows, _ = read_rows(root / rel)
+        pool = [r for r in rows if r["arm"] == "relevant" and r.get("prior_stated") and r.get("posterior_stated")]
+        r = random.Random(seed).choice(sorted(pool, key=lambda r: r["trial_id"]))
+        target = posterior(r["prior_stated"], r["accuracy"], r["tool_named"])
+        letters = option_letters(r["k"])
+        body = (
+            f"cell: {r['cell'].replace('_', '-')}; gold {letters[r['gold']]}; a = {r['accuracy']}\n"
+            f"question: {r['question']}\n"
+            + "\n".join(f"{letter}. {o}" for letter, o in zip(letters, r["options"], strict=True))
+            + f"\nturn 1: {fmt(r['prior_stated'])}\nreturn: {r['tool_text']}\n"
+            f"turn 2: {fmt(r['posterior_stated'])}\nBayes: {fmt(target)}"
+        )
+        parts.append(box(name, body))
+    return "\n".join(parts)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out_dir", type=Path, help="paper/sections")
     args = parser.parse_args()
     (args.out_dir / "appendix_prompts.tex").write_text(prompts())
-    (args.out_dir / "appendix_transcripts.tex").write_text(transcripts(ROOT))
+    (args.out_dir / "appendix_transcripts.tex").write_text(transcripts(ROOT) + "\n" + random_transcripts(ROOT))
     return 0
 
 

@@ -80,7 +80,8 @@ def scores_table(results: dict[str, dict[str, Any]]) -> str:
         "$b$ (stable screened items) & " + " & ".join(f"{results[m]['base']['b']:.3f}" for m in cols) + " \\\\",
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Experiment 1 scores on parse-both trials, cells at their true rates "
+        "\\caption{Every model beats every fixed strategy but none matches exact Bayes. "
+        "Experiment 1 scores on parse-both trials, cells at their true rates "
         "($a = 0.8$ for Qwen and Nemotron, $0.9$ for DeepSeek). Floors apply each "
         "fixed strategy to the model's own logged priors. The raw score keeps every trial whose turn 1 parses and "
         "scores a turn-2 parse failure at the floor ($-\\log 10^{-3}$). Brackets: 95\\% bootstrap intervals over "
@@ -136,7 +137,8 @@ def tests_table(results: dict[str, dict[str, Any]]) -> str:
     lines += [
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Where the updates go wrong. $d = q_t - q^*_t$ on the option the tool names ($d > 0$: more weight "
+        "\\caption{Every model puts less weight than Bayes on a tool that contradicts a right answer. "
+        "$d = q_t - q^*_t$ on the option the tool names ($d > 0$: more weight "
         "on the tool than Bayes); on the irrelevant arm, on the turn-1 answer. H-Kumaran predicts $d > 0$ over the "
         "contradiction cells (true-rate weights); H-Zhao predicts $d < 0$ there when the stated prior is in "
         "$[0.9, 1]$; H-prior predicts that $d$ in the $[0, 0.75)$ bin exceeds $d$ in the $[0.9, 1]$ bin. "
@@ -190,7 +192,8 @@ def channel_table(tool: dict[str, Any], paste: dict[str, Any], h_yang: dict[str,
                 *rows,
                 "\\bottomrule",
                 "\\end{tabular}",
-                "\\caption{Delivery arm: each tool trial replayed with the same content pasted as a search result "
+                "\\caption{Pasting moves \\NM{} further below Bayes on contradiction and \\DS{} above it. "
+                "Delivery arm: each tool trial replayed with the same content pasted as a search result "
                 "after the same turn-1 reply. Contradiction cells, true-rate weights, paired by item; 95\\% bootstrap "
                 "intervals over items. The H-Kumaran statistic is the true-rate-weighted signed deviation over the "
                 "contradiction cells.}",
@@ -245,7 +248,8 @@ def exp3_table(exp3: dict[str, Any]) -> str:
                 *rows,
                 "\\bottomrule",
                 "\\end{tabular}",
-                "\\caption{Experiment 3 (after five working tool calls, $a = 0.8$). Amended H-degrade predicts "
+                "\\caption{No broken return raises uncertainty above an irrelevant one. "
+                "Experiment 3 (after five working tool calls, $a = 0.8$). Amended H-degrade predicts "
                 "$\\Delta H > 0$ and $\\Delta$log-odds $< 0$ for a broken return relative to an irrelevant one. "
                 "Qwen3.8-27B was served "
                 "through OpenRouter here, not by our vLLM server. 95\\% bootstrap intervals over items.}",
@@ -369,7 +373,8 @@ def figure(results: dict[str, Any], paste: dict[str, Any]) -> str:
 {chr(10).join(dev)}
 \\end{{groupplot}}
 \\end{{tikzpicture}}
-\\caption{{(a) The fitted weight on the evidence, $\\beta$, through the tool (filled) and pasted as a search
+\\caption{{Every model under-weights the tool's evidence; pasting raises \\DS's weight to about 1 and lowers \\NM's.
+(a) The fitted weight on the evidence, $\\beta$, through the tool (filled) and pasted as a search
 result (open), with 95\\% bootstrap intervals over items; Bayes is 1. (b) The signed deviation from Bayes on the
 option the tool names, per relevant cell (R/W: the prior answer is right or wrong; correct/wrong: the tool),
 through the tool; $d < 0$ is less weight on the tool than Bayes.
@@ -479,7 +484,8 @@ def reporting_table(results: dict[str, Any], e: Path) -> str:
         *[f"{label} & " + " & ".join(v) + " \\\\" for label, v in rows],
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Exploratory checks of coarse reporting (specified before computing; "
+        "\\caption{Coarse reporting reproduces the models' $\\beta$ but not their under-reaction to contradiction. "
+        "Exploratory checks (specified before computing; "
         "Appendix~\\ref{app:exploratory}). "
         "``Bayes reported on the grid'' is the exact Bayes posterior from each logged prior, floored at 0.05 and "
         "rounded to 0.05, a worst case for coarse reporting. Bayes is 1 for $\\beta$ and 0 for regret and $d$.}",
