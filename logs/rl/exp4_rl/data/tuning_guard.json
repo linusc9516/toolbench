@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "difficulty": 5,
+  "accuracy": 0.7,
+  "accept_range": [
+    0.55,
+    0.85
+  ],
+  "target": 0.7,
+  "reason": "level 5 reached accuracy 0.700, inside [0.55, 0.85]"
+}

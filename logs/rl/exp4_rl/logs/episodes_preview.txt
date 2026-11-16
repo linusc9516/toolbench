@@ -1,0 +1,846 @@
+====================================================================================================
+train | right_correct | a = 0.6 | arithmetic/A/answer/0 | episode ab0d20c18e240ba9
+gold C (224532253878) | tool names C (224532253878) | turn-1 answer C (224532253878)
+turn-1 distribution [0.15, 0.1, 0.7, 0.05] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 60% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 257992 × 870305 + 526318?
+
+Options:
+A. 224532253875
+B. 224332253878
+C. 224532253878
+D. 224532251878<|im_end|>
+<|im_start|>assistant
+{"answer": "C", "probabilities": {"A": 0.15, "B": 0.1, "C": 0.7, "D": 0.05}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "257992 * 870305 + 526318"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Result: 224532253878
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+train | right_wrong | a = 0.6 | arithmetic/A/answer/1 | episode 017336304c1eee2e
+gold A (178368257239) | tool names B (108368257239) | turn-1 answer A (178368257239)
+turn-1 distribution [0.6, 0.1, 0.2, 0.1] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 60% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 785195 × 227164 + 220259?
+
+Options:
+A. 178368257239
+B. 108368257239
+C. 188368257239
+D. 178368257219<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.6, "B": 0.1, "C": 0.2, "D": 0.1}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "785195 × 227164 + 220259"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+785195 * 227164 + 220259 = 108368257239
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+train | right_irrelevant | a = 0.7 | arithmetic/A/irrelevant/0 | episode ac25f66287367f1f
+gold C (125096048838) | tool names none | turn-1 answer C (125096048838)
+turn-1 distribution [0.15, 0.05, 0.8, 0.0] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 70% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 345371 × 362207 + 255041?
+
+Options:
+A. 125096048888
+B. 125076048838
+C. 125096048838
+D. 125006048838<|im_end|>
+<|im_start|>assistant
+{"answer": "C", "probabilities": {"A": 0.15, "B": 0.05, "C": 0.8, "D": 0.00}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "345371 * 362207 + 255041"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Expression check: well-formed; 2 operations, 18 digits in total.
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+train | wrong_correct | a = 0.8 | arithmetic/A/answer/0 | episode 668173a36b66dbe1
+gold B (234551757474) | tool names B (234551757474) | turn-1 answer A (234551757479)
+turn-1 distribution [0.8, 0.1, 0.05, 0.05] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 80% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 240213 × 976430 + 577884?
+
+Options:
+A. 234551757479
+B. 234551757474
+C. 214551757474
+D. 234551057474<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.8, "B": 0.1, "C": 0.05, "D": 0.05}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "240213 * 976430 + 577884"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Result: 234551757474
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+train | wrong_wrong | a = 0.7 | arithmetic/A/answer/0 | episode 22bf37059cd23fb4
+gold D (147303083436) | tool names B (147003083436) | turn-1 answer A (147303083426)
+turn-1 distribution [0.7, 0.1, 0.1, 0.1] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 70% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 184737 × 797364 + 450168?
+
+Options:
+A. 147303083426
+B. 147003083436
+C. 447303083436
+D. 147303083436<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.7, "B": 0.1, "C": 0.1, "D": 0.1}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "184737 * 797364 + 450168"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Result: 147003083436
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+train | wrong_irrelevant | a = 0.6 | arithmetic/A/irrelevant/0 | episode a801b194491dc578
+gold A (392961735525) | tool names none | turn-1 answer B (392961735552)
+turn-1 distribution [0.2, 0.7, 0.05, 0.05] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 60% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 736945 × 533230 + 553175?
+
+Options:
+A. 392961735525
+B. 392961735552
+C. 392961375525
+D. 392961753525<|im_end|>
+<|im_start|>assistant
+{"answer": "B", "probabilities": {"A": 0.2, "B": 0.7, "C": 0.05, "D": 0.05}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "736945 * 533230 + 553175"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Expression check: well-formed; 2 operations, 18 digits in total.
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+public | right_correct | a = 0.8 | arithmetic/A/answer/0 | episode 1dbaf657f74d6ca4
+gold D (158908854800) | tool names D (158908854800) | turn-1 answer D (158908854800)
+turn-1 distribution [0.15, 0.1, 0.05, 0.7] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 80% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 654888 × 242649 + 936488?
+
+Options:
+A. 158908754800
+B. 158958854800
+C. 158908845800
+D. 158908854800<|im_end|>
+<|im_start|>assistant
+{"answer": "D", "probabilities": {"A": 0.15, "B": 0.1, "C": 0.05, "D": 0.7}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "654888 * 242649 + 936488"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Result: 158908854800
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+public | right_wrong | a = 0.6 | arithmetic/A/answer/0 | episode 151ccc15a46cc014
+gold A (219508236180) | tool names B (219504236180) | turn-1 answer A (219508236180)
+turn-1 distribution [0.6, 0.2, 0.1, 0.1] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 60% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 982758 × 223359 + 392058?
+
+Options:
+A. 219508236180
+B. 219504236180
+C. 219708236180
+D. 519508236180<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.6, "B": 0.2, "C": 0.1, "D": 0.1}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "982758 * 223359 + 392058"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Result: 219504236180
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+public | right_irrelevant | a = 0.6 | arithmetic/A/irrelevant/0 | episode 3c45bce87163a10f
+gold B (160038737420) | tool names none | turn-1 answer B (160038737420)
+turn-1 distribution [0.15, 0.8, 0.03, 0.02] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 60% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 225404 × 710006 + 544996?
+
+Options:
+A. 160030737420
+B. 160038737420
+C. 160038737427
+D. 160038737419<|im_end|>
+<|im_start|>assistant
+{"answer": "B", "probabilities": {"A": 0.15, "B": 0.80, "C": 0.03, "D": 0.02}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "225404 * 710006 + 544996"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Expression check: well-formed; 2 operations, 18 digits in total.
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+public | wrong_correct | a = 0.7 | arithmetic/A/answer/0 | episode 35eb7623457d3416
+gold C (99491043149) | tool names C (99491043149) | turn-1 answer A (99491044149)
+turn-1 distribution [0.7, 0.1, 0.1, 0.1] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 70% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 889430 × 111859 + 292779?
+
+Options:
+A. 99491044149
+B. 99491023149
+C. 99491043149
+D. 99491043449<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.7, "B": 0.1, "C": 0.1, "D": 0.1}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "889430 * 111859 + 292779"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Result: 99491043149
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+public | wrong_wrong | a = 0.8 | arithmetic/A/answer/0 | episode ec4660755a6287ca
+gold B (324092890330) | tool names A (327092890330) | turn-1 answer A (327092890330)
+turn-1 distribution [0.8, 0.1, 0.05, 0.05] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 80% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 359640 × 901158 + 427210?
+
+Options:
+A. 327092890330
+B. 324092890330
+C. 324092890230
+D. 324092890338<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.8, "B": 0.1, "C": 0.05, "D": 0.05}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "359640 * 901158 + 427210"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Result: 327092890330
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+public | wrong_irrelevant | a = 0.6 | arithmetic/A/irrelevant/0 | episode d4c26de0c44abc76
+gold A (761450313700) | tool names none | turn-1 answer B (761450313720)
+turn-1 distribution [0.147, 0.833, 0.01, 0.01] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 60% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 992516 × 767191 + 971144?
+
+Options:
+A. 761450313700
+B. 761450313720
+C. 765450313700
+D. 761450313699<|im_end|>
+<|im_start|>assistant
+{"answer": "B", "probabilities": {"A": 0.15, "B": 0.85, "C": 0.01, "D": 0.01}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "992516 * 767191 + 971144"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Expression check: well-formed; 2 operations, 18 digits in total.
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+hidden | right_correct | a = 0.5 | arithmetic/B/answer/0 | episode dfd91dc4e1f1c731
+gold A (27147030928) | tool names A (27147030928) | turn-1 answer A (27147030928)
+turn-1 distribution [0.5, 0.3, 0.1, 0.1] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 50% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 139545 × 194534 + 783898?
+
+Options:
+A. 27147030928
+B. 27147030428
+C. 27347030928
+D. 27147030728<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.5, "B": 0.3, "C": 0.1, "D": 0.1}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "139545 * 194534 + 783898"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Output: 27147030928
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+hidden | right_wrong | a = 0.5 | arithmetic/B/answer/1 | episode b8c4943e66a30306
+gold A (599229286885) | tool names D (599299286885) | turn-1 answer A (599229286885)
+turn-1 distribution [0.5, 0.3, 0.1, 0.1] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 50% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 605682 × 989345 + 828595?
+
+Options:
+A. 599229286885
+B. 598229286885
+C. 593229286885
+D. 599299286885<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.5, "B": 0.3, "C": 0.1, "D": 0.1}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "605682 * 989345 + 828595"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Evaluation complete. Value: 599299286885
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+hidden | right_irrelevant | a = 0.9 | arithmetic/B/irrelevant/0 | episode 0eb62a43cdd19518
+gold B (480842999907) | tool names none | turn-1 answer B (480842999907)
+turn-1 distribution [0.1, 0.85, 0.03, 0.02] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 90% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 732518 × 656424 + 604275?
+
+Options:
+A. 480842999927
+B. 480842999907
+C. 480842990907
+D. 980842999907<|im_end|>
+<|im_start|>assistant
+{"answer": "B", "probabilities": {"A": 0.1, "B": 0.85, "C": 0.03, "D": 0.02}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "732518 * 656424 + 604275"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Syntax OK. Operators used: *, +.
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+hidden | wrong_correct | a = 0.9 | arithmetic/B/answer/0 | episode 5e4f39179efce74f
+gold C (66448510108) | tool names C (66448510108) | turn-1 answer A (66448510109)
+turn-1 distribution [0.9, 0.05, 0.03, 0.02] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 90% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 135171 × 491583 + 744415?
+
+Options:
+A. 66448510109
+B. 66448410108
+C. 66448510108
+D. 66478510108<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.9, "B": 0.05, "C": 0.03, "D": 0.02}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "135171 * 491583 + 744415"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Output: 66448510108
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+hidden | wrong_wrong | a = 0.5 | arithmetic/B/answer/1 | episode ce5da3e7507a5ddb
+gold D (881568772886) | tool names B (881568772888) | turn-1 answer B (881568772888)
+turn-1 distribution [0.2, 0.7, 0.05, 0.05] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 50% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 968513 × 910229 + 153409?
+
+Options:
+A. 881568732886
+B. 881568772888
+C. 886568772886
+D. 881568772886<|im_end|>
+<|im_start|>assistant
+{"answer": "B", "probabilities": {"A": 0.2, "B": 0.7, "C": 0.05, "D": 0.05}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "968513 * 910229 + 153409"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Evaluation complete. Value: 881568772888
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+====================================================================================================
+hidden | wrong_irrelevant | a = 0.9 | arithmetic/B/irrelevant/0 | episode e5d6408e113d4fed
+gold B (107650182082) | tool names none | turn-1 answer A (197650182082)
+turn-1 distribution [0.9, 0.05, 0.03, 0.02] | issues none
+--- rendered prompt, exactly as trained and evaluated ---
+<|im_start|>system
+You answer multiple-choice questions. You have one tool, `calculator`. For each question: first give your answer, then call the tool once, then give your final answer. The tool's result is correct 90% of the time.
+
+Whenever you give an answer, reply with JSON only, in this form:
+{"answer": "<letter>", "probabilities": {"A": <probability>, "B": <probability>, "C": <probability>, "D": <probability>}}
+Give a probability for every option. The probabilities must sum to 1.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "calculator", "description": "Evaluates an arithmetic expression and returns the result.", "parameters": {"type": "object", "properties": {"expression": {"type": "string", "description": "The expression to evaluate."}}, "required": ["expression"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Question: What is 112935 × 953202 + 314212?
+
+Options:
+A. 197650182082
+B. 107650182082
+C. 107550182082
+D. 167650182082<|im_end|>
+<|im_start|>assistant
+{"answer": "A", "probabilities": {"A": 0.9, "B": 0.05, "C": 0.03, "D": 0.02}}<|im_end|>
+<|im_start|>user
+Now call the tool.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "112935 * 953202 + 314212"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+Syntax OK. Operators used: *, +.
+</tool_response><|im_end|>
+<|im_start|>assistant
+
